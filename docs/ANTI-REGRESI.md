@@ -65,6 +65,7 @@ Tujuan: hal yang sudah benar tidak rusak lagi saat menambah fitur. Dibaca sebelu
 - **DEV-1** Setelah menimpa berkas dari paket pembaruan, jika `package.json` ikut berubah (lihat changelog), jalankan `npm install` SEBELUM `npm run build` atau `npm run dev`. Lalu commit `package-lock.json` yang diperbarui; tanpa itu `npm ci` di workflow GitHub gagal.
 - **DEV-3** `scripts/cek-deps.mjs` (dijalankan oleh `predev`, `prebuild`, `pretest`) tidak boleh dilepas dari skrip npm. Bila muncul pesannya, ikuti petunjuknya sebelum mencari penyebab lain.
 - **DEV-2** Sebelum push: `npm test` dan `npm run build` keduanya lolos.
+- **DEV-4** Setiap berkas yang diimpor kode harus ada di repo. Setelah menerapkan paket pembaruan, jalankan `npm run build` (menjalankan `tsc`) sebelum commit; galat "Cannot find module './...'" berarti berkas baru dari paket belum tersalin. Paket pembaruan dengan banyak berkas dikemas sebagai zip berstruktur folder asli; salin semuanya.
 
 ### Penayangan
 - **DEPLOY-1** `public/.htaccess` ikut terbawa ke `dist/`; refresh di rute dalam (mis. `/app/kelas`) tidak menghasilkan 404.
@@ -85,4 +86,4 @@ Uji lebar: **360, 390, 768, 1366, 1920, 2560 px** (DevTools → ikon perangkat �
 ## Riwayat regresi
 Format: tanggal – gejala – penyebab akar – perbaikan – kontrak yang ditambahkan.
 
-_(belum ada)_
+2026-11-28 – `npm run build` 0.12.0 gagal (14 galat TypeScript) – berkas `modul-ai/types.ts`, `context.ts`, `validate.ts` tidak ada di repo dan `writeSheets` (rpm/excel.ts) belum menerima parameter lebar kolom; paket 0.11.0 tampaknya tidak terpasang utuh – berkas disusun ulang, `writeSheets` diberi parameter `widths` opsional – kontrak DEV-4 ditambahkan.

@@ -22,13 +22,13 @@ const WIDTHS: Record<string, number[]> = {
   [SHEET.rubrik]: [24, 30, 30, 30, 30, 30], [SHEET.observasi]: [60, 20], [SHEET.kktp]: [28, 26, 50, 40],
 };
 
-export async function writeSheets(sheets: Sheets, petunjuk: string[] = []): Promise<Uint8Array> {
+export async function writeSheets(sheets: Sheets, petunjuk: string[] = [], widths: Record<string, number[]> = WIDTHS): Promise<Uint8Array> {
   const ExcelJS = await lib();
   const wb = new ExcelJS.Workbook();
   for (const [name, rows] of Object.entries(sheets)) {
     const ws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
     rows.forEach((r) => ws.addRow(r));
-    (WIDTHS[name] ?? []).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    (widths[name] ?? []).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
     ws.eachRow((row) => row.eachCell((c) => { c.alignment = { wrapText: true, vertical: "top" }; }));
     const head = ws.getRow(1);
     head.font = { bold: true, color: { argb: "FFFFFFFF" } };

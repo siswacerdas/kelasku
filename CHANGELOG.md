@@ -3,6 +3,25 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.12.1] – 2026-11-28 – Perbaikan galat build: berkas AI modul yang hilang
+**Latar**: `npm run build` pada 0.12.0 gagal dengan 14 galat TypeScript pada 4 berkas. Galat direproduksi pada salinan bersih repo, lalu diperbaiki sampai `tsc`, `npm test` (157 uji), dan `npm run build` lolos.
+
+**Penyebab akar**
+- Tiga berkas yang diimpor kode AI modul tidak ada di repo: `modul-ai/types.ts`, `modul-ai/context.ts`, `modul-ai/validate.ts` (13 galat: modul tidak ditemukan, lalu parameter `any` implisit akibat tipe hilang).
+- `writeSheets` di `rpm/excel.ts` masih menerima 2 argumen, padahal 0.11.0 mencatat bahwa fungsi itu menerima lebar kolom dari pemanggil (`modul/excel.ts` memberi 3 argumen).
+
+**Diperbaiki**
+- `modul-ai/types.ts` (`ModulGenInput`, `ModulTangga`, `ModulGenResult`), `modul-ai/context.ts` (`buildModulGenInput`: jumlah tangga mengikuti alternatif scaffolding terpilih), dan `modul-ai/validate.ts` (`validateModulGenInput`: tidak mempercayai masukan klien; 1 sampai 8 tangga, Kelas 1 sampai 6, Arahan maks 2000 karakter, total masukan maks 60000 karakter) disusun ulang dari pemakainya (`generate.ts`, `prompt.ts`, `generate.test.ts`) dengan pola yang sama seperti `rpm-ai`.
+- `writeSheets` menerima parameter ketiga opsional `widths` (bawaan: lebar RPM, jadi template RPM tidak berubah). Lembar modul kini benar-benar memakai lebar kolomnya sendiri; sebelumnya argumen itu diabaikan.
+
+**Cek ulang**: AI-1, AI-3, MOD-3, RPM-3, DEV-2, DEV-4.
+
+**Belum ada di repo (temuan, belum dikerjakan di rilis ini)**: pencarian di repo tidak menemukan `generateModul` di `functions/src/index.ts`, `functions/prompts/` untuk Buku Saku Modul v5, konstanta modul di konfigurasi AI, maupun panel "Susun dengan AI" di `ModulPage.tsx`. Entri 0.11.0 mencatat semuanya sudah ada, jadi kemungkinan sebagian paket 0.11.0 belum terpasang. `firestore.rules` sudah memuat `modulLibrary`. Perlu dipastikan dulu sebelum dilanjutkan.
+
+**Belum teruji**: panggilan AI nyata dan deploy fungsi (tidak dapat dijalankan di lingkungan pengembangan ini).
+
+**Catatan**: nomor versi di `package.json` sengaja tidak diubah agar `package-lock.json` tidak ikut berubah.
+
 ## [0.12.0] – 2026-11-19 – Modul acuan nyata: model diselaraskan, audit terkunci
 **Latar**: pemilik produk menyerahkan "Unit 1 IPAS, Aku Anak Sehat" sebagai **contoh output modul yang ideal** (acuan yang saya minta di 0.10.0). Modul itu diterjemahkan ke data lalu dijalankan melalui ceklis.
 

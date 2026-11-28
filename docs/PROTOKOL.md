@@ -42,3 +42,9 @@ Temuan pada dokumen sumber (usulan perapian):
 2. Buku saku mengacu pada "Buku Saku Kalender-Jadwal-Prota/Promes" sebagai sumber JP tervalidasi dan batas realistis jumlah subunit (urutan kedua pipeline). Dokumen itu belum diterima dan modulnya belum ada di aplikasi; sementara batas 3 sampai 6 subunit dipakai sebagai peringatan.
 3. Tidak ada contoh modul utuh (hanya cuplikan). Uji acuan sementara disusun dari kriteria ceklis; sebaiknya diganti dengan satu modul contoh yang sudah dinilai baik.
 4. Penamaan: buku saku membedakan "Modul Ajar Guru/RPM" dan "Modul Ajar Mandiri". Menu aplikasi memakai "RPM" dan "Modul siswa" untuk menghindari kerancuan; teks siswa tidak boleh memuat frasa "Modul Ajar" (diperiksa MOD-01).
+
+## AI modul siswa (0.11.0; belum teruji terhadap layanan sungguhan)
+Alur: rencana unit (pengantar, produk, dimensi, asesmen awal dan akhir, refleksi akhir, glosarium, rencana tiap subunit) lalu satu panggilan per subunit, divalidasi `lintModul`, satu perbaikan. Aturan keras buku saku yang ditegakkan kode, bukan hanya prompt: jumlah subunit sama dengan tangga, PAK tidak dipaksakan, Islami mengikuti pengaturan sekolah, format cetak tanpa interaktif, konfirmasi pintu masuk oleh manusia. Yang tetap bergantung pada tinjauan admin: kualitas dan kewajaran bahasa, kekonkretan pemantik dan contoh, serta apakah pintu masuk benar-benar toleran.
+
+## Modul acuan nyata (0.12.0)
+Modul ideal "Aku Anak Sehat" menyimpang dari 10 aturan Buku Saku Modul v5 yang tertulis (rincian dan sembilan keputusan: `docs/ACUAN-MODUL.md`). Pertanyaan pokoknya: apakah v5 lebih baru dan lebih ketat daripada modul contoh (v2), atau contoh itulah standarnya. Sampai diputuskan, ceklis mengikuti v5 dan hasil audit dikunci oleh uji.

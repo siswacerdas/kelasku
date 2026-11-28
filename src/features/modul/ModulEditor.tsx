@@ -6,17 +6,17 @@ import { saveModulLibrary } from "./api";
 import ModulPreview from "./ModulPreview";
 import SoalList from "./SoalList";
 import {
-  DIMENSI_NAMA, JENIS_PRODUK, ceklisStatus, countIssues, emptySubunit, lintModul, type AktivitasJenis, type FormatModul, type ModulFields,
+  DIMENSI_NAMA, JENIS_PRODUK, ceklisStatus, countIssues, emptyAktivitas, emptySubunit, lintModul, type AktivitasJenis, type FormatModul, type ModulFields,
 } from "./model";
 
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
 const H2 = "mt-12 border-b-4 border-ink pb-2 font-display text-3xl font-extrabold";
 const H3 = "mt-8 font-display text-xl font-semibold";
-const AKTIVITAS: [AktivitasJenis, string][] = [["", "Belum ditentukan"], ["membaca", "Membaca"], ["menulis", "Menulis"], ["mengamati", "Mengamati"], ["berdiskusi", "Berdiskusi"], ["berhitung", "Berhitung"], ["berkarya", "Berkarya"]];
+const AKTIVITAS: [AktivitasJenis, string][] = [["", "Belum ditentukan"], ["membaca", "Membaca"], ["menulis", "Menulis"], ["mengamati", "Mengamati"], ["menyimak", "Menyimak"], ["berdiskusi", "Berdiskusi"], ["mencari-tahu", "Mencari tahu"], ["berlatih", "Berlatih"], ["berhitung", "Berhitung"], ["berkarya", "Berkarya"]];
 
-export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, islami, onClose }: {
-  ws: string; uid: string; mode: "mine" | "library"; id: string | null; initial: ModulFields; cp: CpData | null; sekolah: string; islami: boolean; onClose: () => void;
+export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, islami, notes = [], onClose }: {
+  ws: string; uid: string; mode: "mine" | "library"; id: string | null; initial: ModulFields; cp: CpData | null; sekolah: string; islami: boolean; notes?: string[]; onClose: () => void;
 }) {
   const [m, setM] = useState<ModulFields>(initial);
   const [si, setSi] = useState(0);
@@ -57,6 +57,14 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
           <button onClick={() => setPreview(true)} className={btn}>Pratinjau cetak</button>
         </p>
       </header>
+
+      {notes.length > 0 && (
+        <div role="status" className="mt-5 border-l-4 border-chalk bg-white px-4 py-3">
+          <p className="font-semibold">Hasil membaca berkas:</p>
+          <ul className="list-disc pl-5">{notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          <p className="text-sm text-moss">Periksa isinya sebelum menyimpan.</p>
+        </div>
+      )}
 
       <div className="mt-6 gap-12 min-[110rem]:grid min-[110rem]:grid-cols-[minmax(0,1fr)_30rem]">
         <div className="min-w-0">
@@ -120,17 +128,26 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
               <StringList label="Bacaan utama (paragraf)" hint={fase ? `2 sampai 6 paragraf; Fase ${fase}: ${fase === "A" ? "2 sampai 3" : fase === "B" ? "3 sampai 4" : "4 sampai 6"} kalimat per paragraf.` : "2 sampai 6 paragraf."} items={s.bacaan} rows={5} onChange={(v) => patch((d) => { d.subunit[idx].bacaan = v; })} addLabel="Tambah paragraf" />
 
               <fieldset className="border-l-4 border-mist pl-4">
-                <legend className="font-medium">Aktivitas inti siswa</legend>
-                <div className="mt-2 grid gap-4 md:grid-cols-2">
-                  <label className="block"><span className="font-medium">Jenis aktivitas utama</span>
-                    <select className={field} value={s.aktivitas.jenis} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas.jenis = e.target.value as AktivitasJenis; })}>{AKTIVITAS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-                  <label className="block"><span className="font-medium">Judul ramah</span><input className={field} placeholder="Yuk, Mengamati" value={s.aktivitas.judul} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas.judul = e.target.value; })} /></label>
-                  <Txt label="Tujuan (1-2 kalimat)" rows={2} value={s.aktivitas.tujuan} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas.tujuan = v; })} />
-                  <Txt label="Tugas yang jelas" rows={2} value={s.aktivitas.tugas} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas.tugas = v; })} />
-                </div>
-                <div className="mt-4"><StringList label="Langkah terurut" items={s.aktivitas.langkah} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas.langkah = v; })} addLabel="Tambah langkah" /></div>
-                <label className="mt-4 flex cursor-pointer items-center gap-2"><input type="checkbox" checked={s.aktivitas.interaktif} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas.interaktif = e.target.checked; })} /><span>Memakai elemen interaktif digital</span></label>
-                {s.aktivitas.interaktif && <div className="mt-3"><Txt label="Padanan cetak" rows={2} hint="Mis. drag-and-drop menjadi tabel isian atau gunting-tempel kartu kata." value={s.aktivitas.padananCetak} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas.padananCetak = v; })} /></div>}
+                <legend className="font-medium">Aktivitas siswa (satu subunit boleh beberapa aktivitas, mis. 1.1.A dan 1.1.B)</legend>
+                {s.aktivitas.map((a, ai) => (
+                  <details key={ai} open={ai === 0} className="border-b border-mist py-3">
+                    <summary className="cursor-pointer font-medium">{a.kode ? `${a.kode}: ` : `Aktivitas ${ai + 1}: `}{a.judul.trim() || "belum diisi"}{a.durasi ? ` (${a.durasi} menit)` : ""}</summary>
+                    <div className="mt-3 grid gap-4 md:grid-cols-2">
+                      <label className="block"><span className="font-medium">Kode (mis. 1.1.A)</span><input className={field} value={a.kode} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas[ai].kode = e.target.value; })} /></label>
+                      <label className="block"><span className="font-medium">Durasi (menit)</span><input className={field} type="number" min={0} value={a.durasi || ""} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas[ai].durasi = Number(e.target.value); })} /></label>
+                      <label className="block"><span className="font-medium">Jenis aktivitas</span>
+                        <select className={field} value={a.jenis} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas[ai].jenis = e.target.value as AktivitasJenis; })}>{AKTIVITAS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+                      <label className="block"><span className="font-medium">Judul ramah</span><input className={field} placeholder="Yuk, Mengamati" value={a.judul} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas[ai].judul = e.target.value; })} /></label>
+                      <Txt label="Tujuan (1-2 kalimat)" rows={2} value={a.tujuan} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas[ai].tujuan = v; })} />
+                      <Txt label="Tugas yang jelas" rows={2} value={a.tugas} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas[ai].tugas = v; })} />
+                    </div>
+                    <div className="mt-4"><StringList label="Langkah terurut" items={a.langkah} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas[ai].langkah = v; })} addLabel="Tambah langkah" /></div>
+                    <label className="mt-4 flex cursor-pointer items-center gap-2"><input type="checkbox" checked={a.interaktif} onChange={(e) => patch((d) => { d.subunit[idx].aktivitas[ai].interaktif = e.target.checked; })} /><span>Memakai elemen interaktif digital</span></label>
+                    {a.interaktif && <div className="mt-3"><Txt label="Padanan cetak" rows={2} hint="Mis. drag-and-drop menjadi tabel isian atau gunting-tempel kartu kata." value={a.padananCetak} onChange={(v) => patch((d) => { d.subunit[idx].aktivitas[ai].padananCetak = v; })} /></div>}
+                    {s.aktivitas.length > 1 && <button onClick={() => patch((d) => { d.subunit[idx].aktivitas.splice(ai, 1); })} className="mt-3 text-sm text-moss underline">Hapus aktivitas ini</button>}
+                  </details>
+                ))}
+                <button onClick={() => patch((d) => { d.subunit[idx].aktivitas.push(emptyAktivitas()); })} className={`${btn} mt-3`}>Tambah aktivitas</button>
               </fieldset>
 
               <SoalList label="Latihan formatif (3 sampai 8 soal: maks 50% PG/benar-salah, min 1 uraian, min 1 penerapan)" soal={s.formatif} onChange={(v) => patch((d) => { d.subunit[idx].formatif = v; })} />
@@ -153,6 +170,18 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
             <label className="block"><span className="font-medium">Mulai dikerjakan di subunit ke-</span><input className={field} type="number" min={1} max={m.subunit.length} value={m.produk.mulaiSubunit} onChange={(e) => patch((d) => { d.produk.mulaiSubunit = Number(e.target.value); })} /></label>
             <div className="md:col-span-2"><Txt label="Deskripsi karya untuk siswa" rows={3} value={m.produk.deskripsi} onChange={(v) => patch((d) => { d.produk.deskripsi = v; })} /></div>
           </div>
+          <h4 className="mt-6 font-display text-lg font-semibold">Halaman Projek (opsional)</h4>
+          <p className="text-moss">Bagian-bagian halaman Projek, mis. Gambaran Umum, Tujuan dan Sasaran, Kesimpulan Awal, Strategi.</p>
+          <ul className="mt-2">
+            {m.produk.rincian.map((r, i) => (
+              <li key={i} className="grid gap-3 border-b border-mist py-3 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
+                <input aria-label={`Judul bagian projek ${i + 1}`} className={`${field} mt-0`} value={r.judul} onChange={(e) => patch((d) => { d.produk.rincian[i].judul = e.target.value; })} placeholder="Judul bagian" />
+                <textarea aria-label={`Isi bagian projek ${i + 1}`} className={`${field} mt-0`} rows={2} value={r.isi} onChange={(e) => patch((d) => { d.produk.rincian[i].isi = e.target.value; })} />
+                <button onClick={() => patch((d) => { d.produk.rincian.splice(i, 1); })} className="text-moss underline">Hapus</button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={() => patch((d) => { d.produk.rincian.push({ judul: "", isi: "" }); })} className={`${btn} mt-3`}>Tambah bagian projek</button>
           <div className="mt-6"><StringList label="Refleksi akhir unit (3 sampai 5 pertanyaan)" items={m.refleksiAkhir} onChange={(v) => patch((d) => { d.refleksiAkhir = v; })} addLabel="Tambah pertanyaan" min={3} /></div>
           <h3 className={H3}>Glosarium (opsional)</h3>
           <ul className="mt-2">
@@ -165,6 +194,22 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
             ))}
           </ul>
           <button onClick={() => patch((d) => { d.glosarium.push({ istilah: "", arti: "" }); })} className={`${btn} mt-3`}>Tambah istilah</button>
+
+          <h2 className={H2}>Halaman informasi guru (opsional)</h2>
+          <p className="mt-3 max-w-[70ch] text-moss">Halaman untuk guru dan pengawas yang memuat CP, TP berkode, dan daftar materi. Bukan teks siswa, jadi istilah CP dan TP boleh dipakai di sini dan tidak diperiksa sebagai teks siswa.</p>
+          <div className="mt-3"><Txt label="Capaian Pembelajaran" rows={3} value={m.halamanGuru.cp} onChange={(v) => patch((d) => { d.halamanGuru.cp = v; })} /></div>
+          <ul className="mt-4">
+            {m.halamanGuru.tp.map((x, i) => (
+              <li key={i} className="grid gap-3 border-b border-mist py-3 md:grid-cols-[9rem_minmax(0,1fr)_9rem_auto]">
+                <input aria-label={`Kode TP ${i + 1}`} className={`${field} mt-0`} value={x.kode} onChange={(e) => patch((d) => { d.halamanGuru.tp[i].kode = e.target.value; })} placeholder="TP-01" />
+                <textarea aria-label={`Teks TP ${i + 1}`} className={`${field} mt-0`} rows={2} value={x.teks} onChange={(e) => patch((d) => { d.halamanGuru.tp[i].teks = e.target.value; })} />
+                <input aria-label={`Asesmen TP ${i + 1}`} className={`${field} mt-0`} value={x.asesmen} onChange={(e) => patch((d) => { d.halamanGuru.tp[i].asesmen = e.target.value; })} placeholder="Tes/Kinerja/Produk" />
+                <button onClick={() => patch((d) => { d.halamanGuru.tp.splice(i, 1); })} className="text-moss underline">Hapus</button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={() => patch((d) => { d.halamanGuru.tp.push({ kode: "", teks: "", asesmen: "" }); })} className={`${btn} mt-3`}>Tambah TP</button>
+          <div className="mt-6"><StringList label="Materi dan sub-materi" items={m.halamanGuru.materi.length ? m.halamanGuru.materi : [""]} onChange={(v) => patch((d) => { d.halamanGuru.materi = v.filter((x) => x.trim()); })} rows={1} addLabel="Tambah materi" /></div>
 
           <h2 className={H2}>Audit mandiri</h2>
           <p className="mt-3 text-moss">Kriteria Materi Pintu Masuk untuk subunit pertama. Centang setelah Anda benar-benar memeriksanya.</p>

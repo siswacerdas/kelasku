@@ -3,9 +3,11 @@
  * CATATAN: Buku Saku Modul v5 tidak memuat contoh modul utuh; modul ini disusun dari kriteria ceklis Bagian L
  * dan SEMENTARA menjadi acuan. Ganti dengan modul contoh milik pemilik produk bila tersedia.
  */
-import { emptyModul, emptySubunit, type ModulFields, type Soal, type Subunit } from "./model";
+import { emptyAktivitas, emptyModul, emptySubunit, type Aktivitas, type ModulFields, type Soal, type Subunit } from "./model";
 
-const so = (jenis: Soal["jenis"], teks: string, kunci = "jawaban: ...", opsi = ""): Soal => ({ jenis, teks, opsi, kunci });
+const ak = (a: Partial<Aktivitas>): Aktivitas[] => [{ ...emptyAktivitas(), ...a }];
+
+const so = (jenis: Soal["jenis"], teks: string, kunci = "jawaban: ...", opsi = ""): Soal => ({ jenis, teks, opsi, kunci, poin: 0, tingkat: "" });
 const P = (...s: string[]) => s.join(" ");
 const bacaan = (a: string, b: string) => [
   P(`Di ${a}, kita sering menemukan hal yang berkaitan dengan aturan.`, "Aturan dibuat supaya semua orang merasa aman dan adil.", "Setiap orang punya tugas yang perlu dijalankan dengan baik.", "Kalau satu orang lupa, teman yang lain bisa ikut kesulitan."),
@@ -21,7 +23,7 @@ function sub(over: Partial<Subunit>, n: number): Subunit {
     jembatan: n > 1 ? `Kamu sudah belajar bagian ${n - 1}. Sekarang kita lanjutkan ke bagian berikutnya.` : "",
     pemantik: ["Pernahkah kamu melihat teman antre dengan tertib? Apa yang kamu rasakan?", "Menurutmu, mengapa ada aturan di sekolah?"],
     bacaan: bacaan("sekolah", "contoh berikut"),
-    aktivitas: { jenis: "mengamati", judul: "Yuk, Mengamati", tujuan: "Kamu akan melatih ketelitian dengan mengamati.", langkah: ["Amati situasi di sekitarmu.", "Catat tiga hal yang kamu lihat."], tugas: "Tulis hasil pengamatanmu di tabel.", interaktif: false, padananCetak: "" },
+    aktivitas: ak({ jenis: "mengamati", judul: "Yuk, Mengamati", tujuan: "Kamu akan melatih ketelitian dengan mengamati.", langkah: ["Amati situasi di sekitarmu.", "Catat tiga hal yang kamu lihat."], tugas: "Tulis hasil pengamatanmu di tabel.", interaktif: false, padananCetak: "" }),
     formatif: [so("isian", "Sebutkan satu aturan di kelasmu."), so("uraian", "Jelaskan mengapa aturan itu dibuat."), so("penerapan", "Jika temanmu menyerobot antrean, apa yang akan kamu lakukan? Mengapa?")],
     refleksi: ["Apa yang kamu pelajari hari ini?", "Apa yang masih membingungkan bagimu?"],
     tugasRumah: n === 1 ? "" : "Tanyakan satu aturan di rumahmu kepada orang tuamu, lalu catat.",
@@ -46,13 +48,13 @@ export function lengkapModul(): ModulFields {
   const b1 = sub({ bacaan: [bacaan("sekolah", "x")[0], bacaan("sekolah", "x")[1]].slice(0, 2).map((p) => p.split(". ").slice(0, 4).join(". ")) }, 1);
   const longer = (n: number) => [...bacaan("rumah", "kejadian"), P("Kita dapat belajar dari banyak contoh.", "Contoh itu membantu kita memahami alasan aturan.", "Ingatlah selalu untuk bersikap jujur.", "Itulah dasar kehidupan bersama yang baik.")].map((p) => p + (n ? "" : ""));
   m.subunit = [
-    { ...b1, aktivitas: { ...b1.aktivitas, jenis: "mengamati" }, formatif: [so("pg", "Pilih jawaban yang benar."), so("isian", "Isilah titik-titik."), so("uraian", "Jelaskan alasan aturan."), so("penerapan", "Bagaimana kamu bersikap jika ... ?")], pakWujud: "" },
-    sub({ bacaan: longer(2), aktivitas: { jenis: "berdiskusi", judul: "Yuk, Berdiskusi", tujuan: "Kamu akan belajar bekerja sama dalam kelompok.", langkah: ["Bentuk kelompok empat orang.", "Bagi peran: pembaca, pencatat, pelapor, penjaga waktu.", "Diskusikan dua kasus."], tugas: "Tulis kesimpulan kelompok.", interaktif: false, padananCetak: "" }, formatif: [so("bs", "Benar atau salah? Beri alasan."), so("uraian", "Mengapa aturan perlu disepakati bersama?"), so("penerapan", "Situasi: ... apa keputusanmu?"), so("cocok", "Cocokkan akibat dengan tindakan.")] }, 2),
-    sub({ bacaan: longer(3), aktivitas: { jenis: "menulis", judul: "Yuk, Menulis", tujuan: "Kamu akan menuliskan pendapatmu.", langkah: ["Pilih satu aturan.", "Tulis dua alasan."], tugas: "Tulis satu paragraf pendapatmu.", interaktif: false, padananCetak: "" }, formatif: [so("pg", "Pilih jawaban yang tepat."), so("uraian", "Jelaskan pendapatmu."), so("penerapan", "Apa yang akan kamu lakukan jika ... ?")] }, 3),
-    sub({ bacaan: longer(4), aktivitas: { jenis: "berkarya", judul: "Yuk, Berkarya", tujuan: "Kamu akan menyelesaikan karyamu.", langkah: ["Siapkan T-Chart.", "Isi kolom aturan dan alasannya."], tugas: "Selesaikan T-Chart milikmu.", interaktif: false, padananCetak: "" }, formatif: [so("isian", "Lengkapi kalimat berikut."), so("uraian", "Jelaskan karyamu."), so("penerapan", "Bagaimana karyamu dapat kamu pakai?"), so("bs", "Benar atau salah? Beri alasan.")] }, 4),
+    { ...b1, aktivitas: ak({ ...b1.aktivitas[0], jenis: "mengamati" }), formatif: [so("pg", "Pilih jawaban yang benar."), so("isian", "Isilah titik-titik."), so("uraian", "Jelaskan alasan aturan."), so("penerapan", "Bagaimana kamu bersikap jika ... ?")], pakWujud: "" },
+    sub({ bacaan: longer(2), aktivitas: ak({ jenis: "berdiskusi", judul: "Yuk, Berdiskusi", tujuan: "Kamu akan belajar bekerja sama dalam kelompok.", langkah: ["Bentuk kelompok empat orang.", "Bagi peran: pembaca, pencatat, pelapor, penjaga waktu.", "Diskusikan dua kasus."], tugas: "Tulis kesimpulan kelompok.", interaktif: false, padananCetak: "" }), formatif: [so("bs", "Benar atau salah? Beri alasan."), so("uraian", "Mengapa aturan perlu disepakati bersama?"), so("penerapan", "Situasi: ... apa keputusanmu?"), so("cocok", "Cocokkan akibat dengan tindakan.")] }, 2),
+    sub({ bacaan: longer(3), aktivitas: ak({ jenis: "menulis", judul: "Yuk, Menulis", tujuan: "Kamu akan menuliskan pendapatmu.", langkah: ["Pilih satu aturan.", "Tulis dua alasan."], tugas: "Tulis satu paragraf pendapatmu.", interaktif: false, padananCetak: "" }), formatif: [so("pg", "Pilih jawaban yang tepat."), so("uraian", "Jelaskan pendapatmu."), so("penerapan", "Apa yang akan kamu lakukan jika ... ?")] }, 3),
+    sub({ bacaan: longer(4), aktivitas: ak({ jenis: "berkarya", judul: "Yuk, Berkarya", tujuan: "Kamu akan menyelesaikan karyamu.", langkah: ["Siapkan T-Chart.", "Isi kolom aturan dan alasannya."], tugas: "Selesaikan T-Chart milikmu.", interaktif: false, padananCetak: "" }), formatif: [so("isian", "Lengkapi kalimat berikut."), so("uraian", "Jelaskan karyamu."), so("penerapan", "Bagaimana karyamu dapat kamu pakai?"), so("bs", "Benar atau salah? Beri alasan.")] }, 4),
   ];
   m.asesmenAkhir = [so("isian", "Isilah titik-titik."), so("uraian", "Jelaskan mengapa aturan penting."), so("penerapan", "Selesaikan T-Chart milikmu dan jelaskan satu baris.")];
-  m.produk = { jenis: "T-Chart/tabel isian", deskripsi: "T-Chart Aturan dan Alasannya: kolom aturan dan kolom alasan, minimal lima baris.", mulaiSubunit: 2 };
+  m.produk = { jenis: "T-Chart/tabel isian", deskripsi: "T-Chart Aturan dan Alasannya: kolom aturan dan kolom alasan, minimal lima baris.", mulaiSubunit: 2, rincian: [] };
   m.refleksiAkhir = ["Apa yang paling kamu ingat dari unit ini?", "Bagaimana karyamu membantumu mengerti pelajaran?", "Kebiasaan baik apa yang akan kamu lakukan?"];
   m.pintuMasuk = { sederhana: true, toleran: true, kkoSama: true, fondasi: true };
   return m;

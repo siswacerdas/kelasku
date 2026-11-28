@@ -104,3 +104,19 @@ Soal                         { jenis: pg|bs|isian|uraian|penerapan|cocok, teks, 
 workspaces/{ws}.school.islami  boolean (bawaan true): menyalakan integrasi nilai Islami pada modul
 ```
 Pipeline akhir: CP -> TP -> ATP -> tangga scaffolding -> (RPM untuk guru) dan modul siswa. Modul siswa mengambil jumlah subunit dari alternatif tangga yang dipilih.
+
+## Revisi 0.11.0: AI modul
+```
+functions/generateModul      rencana unit -> subunit paralel -> rakit -> enforcePolicy -> lintModul -> 1 perbaikan -> modulLibrary (draf)
+modulLibrary/{id}.ai         { model, promptVersion, repaired, remaining[kode temuan], usage } + createdBy
+Template modul               lembar Isi (kode), Dimensi, Subunit (nomor), Isi Subunit (satu baris per butir), Soal (bagian + jenis)
+```
+Kuota `aiUsage/{uid}_{tanggal}` dibagi bersama RPM dan modul.
+
+## Revisi 0.12.0: modul diselaraskan dengan modul acuan
+```
+Subunit.aktivitas   Aktivitas[] { kode, jenis, judul, durasi(menit), tujuan, langkah[], tugas, interaktif, padananCetak }   (dokumen lama: objek tunggal, dimigrasi)
+Soal                + poin, tingkat ("" | lower | middle | higher); jenis: pg, pgk, bs, isian, rumpang, label, uraian, penerapan, cocok
+produk              + rincian[{ judul, isi }]      halaman Projek
+halamanGuru         { cp, tp[{ kode, teks, asesmen }], materi[] }   halaman untuk guru/pengawas; bukan teks siswa
+```

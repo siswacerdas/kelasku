@@ -3,6 +3,58 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.12.0] – 2026-11-19 – Modul acuan nyata: model diselaraskan, audit terkunci
+**Latar**: pemilik produk menyerahkan "Unit 1 IPAS, Aku Anak Sehat" sebagai **contoh output modul yang ideal** (acuan yang saya minta di 0.10.0). Modul itu diterjemahkan ke data lalu dijalankan melalui ceklis.
+
+**Temuan utama**
+- Model modul belum bisa mewakili beberapa unsur modul ideal; sudah ditambahkan (lihat `docs/ACUAN-MODUL.md` bagian 1).
+- Modul ideal memicu **26 temuan** pada ceklis Buku Saku v5 (10 error: refleksi akhir unit, frasa "Modul ajar" di pengantar siswa, Projek tidak diumumkan, 11 error komposisi latihan; sisanya saran). Aturan TIDAK saya longgarkan karena itu keputusan pemilik produk; sembilan keputusan (A sampai I) tercantum di `docs/ACUAN-MODUL.md`.
+- Ditemukan galat pada modul sumber (judul "Pencernaan" pada modul peredaran darah, "Budi" menggantikan Adam, kelas 6 vs kelas 5, pilihan B ganda, dan lain-lain; daftar lengkap dengan nomor halaman di dokumen yang sama).
+
+**Ditambah**
+- Subunit dapat memuat **beberapa aktivitas berkode dan berdurasi**; dokumen lama dimigrasi otomatis (`normalizeModul`, diuji).
+- **Pembelajaran berdiferensiasi** (`soal.tingkat`): set Lower/Middle/Higher diperiksa sendiri-sendiri sebagai alternatif; **poin per soal**; jenis soal `pgk`, `rumpang`, `label`; jenis aktivitas `menyimak`, `mencari-tahu`, `berlatih`.
+- **Halaman Projek** (`produk.rincian`) dan **halaman informasi guru** (`halamanGuru`: CP, TP berkode, materi; bukan teks siswa, tidak diperiksa MOD-01). Pratinjau cetak memuat keduanya, label tingkat, poin, dan kotak Skor/Paraf Guru.
+- Editor, template Excel (lembar baru **Aktivitas**; kolom Tingkat dan Poin pada lembar Soal; baris Projek, TP, Materi), serta AI modul (skema, prompt, perakit) disesuaikan. Halaman informasi guru pada hasil AI disusun deterministik dari masukan admin, bukan dari model.
+- `src/features/modul/acuan.ts` (modul acuan nyata) dan `acuan.test.tsx`: audit **dikunci** (26 temuan per kode), plus uji round-trip Excel dan pratinjau dengan modul sungguhan (modul sintetis `lengkapModul()` tetap dipertahankan sebagai contoh yang lolos penuh).
+
+**Diubah**
+- MOD-07 menghitung pilihan ganda kompleks sebagai pilihan ganda, dan memeriksa tiap set tingkat sendiri-sendiri.
+- Format template Excel modul berubah (lembar Aktivitas baru, kolom Soal bertambah): template lama sebaiknya diunduh ulang.
+
+**Cek ulang**: MOD-1 sampai MOD-4, DATA-1, PRIV-1, PRINT-1, AI-1, AI-3, LAYOUT-1 s.d. LAYOUT-6 pada editor dan pratinjau modul (terutama banyak aktivitas dalam satu subunit di 360 px).
+
+**Belum teruji**: tampilan editor dan pratinjau di peramban sungguhan (diuji lewat render statis); panggilan AI nyata.
+
+**Utang yang diketahui**: lembar kerja berformat (peta konsep, meal planner, jadwal olahraga) belum bisa dibuat; blok "cerita pemantik" terpisah (keputusan G); Buku Saku Kalender-Jadwal-Prota/Promes masih menunggu.
+
+**Catatan proses**: saya sempat mencurigai pemeriksa ceklis karena temuan pertama tidak tampil pada cetakan audit; penyebabnya ternyata filter tampilan saya (baris pertama keluaran uji diawali kode warna), bukan cacat kode. Ditelusuri dan dibuktikan sebelum dilanjutkan.
+
+## [0.11.0] – 2026-11-19 – Template Excel dan AI khusus admin untuk modul siswa
+**Ide visual halaman**: tidak ada halaman baru; tombol template dan panel AI mengikuti pola RPM agar guru dan admin tidak perlu mempelajari alur baru.
+
+**Ditambah**
+- **Template Excel modul** (unduh dan unggah) di tab Modul saya dan Pustaka: lima lembar (Isi, Dimensi, Subunit, Isi Subunit, Soal) plus Petunjuk. Isian tunggal dikenali dari kode; subunit dikenali dari nomor; daftar panjang (pemantik, paragraf bacaan, langkah, refleksi) satu baris per butir; soal berjenis dan berkunci. Hasil unggah dibuka di editor beserta catatan hal yang tidak dikenali (24 uji termasuk round-trip lewat berkas Excel sungguhan).
+- **Cloud Function `generateModul`** (khusus admin; pola keamanan sama dengan `generateRpm`): rencana unit dahulu, lalu **satu panggilan paralel per subunit**, dirakit, divalidasi dengan `lintModul` yang SAMA dengan aplikasi (dibundel dari `src/`), lalu tepat satu putaran perbaikan yang mengganti subunit bermasalah secara utuh. Hasil masuk `modulLibrary` berstatus **draf**.
+- **Panel "Susun dengan AI"** di tab Pustaka modul (admin): pilih alternatif scaffolding (jumlah subunit otomatis mengikuti jumlah tangga), judul unit opsional, format, Elemen PAK opsional, arahan tambahan.
+- **Penjaga kebijakan deterministik** (`enforcePolicy`, 11 uji): Elemen PAK kosong membuang catatan PAK, sekolah non-Islami membuang catatan Islami, format cetak membuang elemen interaktif, jumlah subunit mengikuti tangga, dan konfirmasi Materi Pintu Masuk selalu dikosongkan untuk manusia. Aturan ini tidak bergantung pada kepatuhan model.
+- Buku Saku Modul v5 ditambahkan ke `functions/prompts/` sebagai instruksi sistem (di-cache); versi prompt tercatat di tiap hasil.
+
+**Diubah**
+- `writeSheets` (modul RPM) menerima lebar kolom dari pemanggil sehingga dipakai bersama oleh template modul.
+- Pemeriksaan admin di fungsi dirapikan menjadi `requireAdmin` yang dipakai kedua fungsi.
+
+**Diperbaiki**
+- Pembaca template modul: `else` pada lembar Dimensi menempel ke `if` yang salah sehingga lembar yang hilang tidak dilaporkan dan baris kosong memunculkan catatan palsu (ditemukan saat tinjauan ulang; kini diuji).
+
+**Cek ulang**: AI-1, AI-2, AI-3, FN-1, FN-2, MOD-1, MOD-3, ROLE-1, DEV-1, LAYOUT-1 s.d. LAYOUT-6 pada tab Pustaka modul dan tombol template.
+
+**Belum teruji (tidak dapat dijalankan di lingkungan pengembangan ini)**: panggilan nyata ke API Anthropic dan Firebase, deploy fungsi, serta kualitas isi modul hasil AI (kualitas bahasa, kewajaran contoh, kekonkretan pemantik tidak dapat dinilai mesin; itulah fungsi tinjauan admin). Teruji: seluruh logika dengan klien model palsu, tipe terhadap SDK sungguhan, bundel termuat dan mengekspor `generateRpm` dan `generateModul`.
+
+**Utang yang diketahui**: Buku Saku Kalender-Jadwal-Prota/Promes dan modul contoh acuan masih menunggu dari pemilik produk; ekspor Word/PDF resmi RPM dan modul (sementara cetak peramban); penyaji interaktif digital untuk modul.
+
+**Keputusan yang diambil**: panggilan subunit dijalankan paralel setelah rencana unit agar cepat dan agar variasi antar-subunit (MOD-09) ditetapkan lebih dulu; kuota harian dibagi bersama dengan RPM (satu pembuatan = satu hitungan); modul AI memakai Buku Saku Modul v5 dan Scaffolding v2 saja (tanpa RPM dan CP-ATP-TP) agar instruksi sistem lebih ringkas.
+
 ## [0.10.0] – 2026-11-19 – Modul siswa (modul ajar mandiri)
 **Ide visual halaman**: editor dengan ceklis mutu 14 butir di rel kanan, dan pratinjau yang benar-benar tampak seperti lembar siswa (sampul, kotak "Sebelum Kita Mulai", garis jawab, kotak Refleksiku) untuk dicetak atau disimpan sebagai PDF.
 

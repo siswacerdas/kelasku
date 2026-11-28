@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
-import { SOAL_LABEL, type ModulFields, type Soal } from "./model";
+import { SOAL_LABEL, TINGKAT_LABEL, type ModulFields, type Soal, type Tingkat } from "./model";
 
 const Garis = ({ n = 3 }: { n?: number }) => <div className="garis-buku mt-1" style={{ height: `${n * 2.25}rem` }} aria-hidden="true" />;
 
 function SoalBlok({ soal, mulai = 1 }: { soal: Soal[]; mulai?: number }) {
+  const list = soal.filter((s) => s.teks.trim());
   return (
     <ol className="mt-3 space-y-5" start={mulai}>
-      {soal.filter((s) => s.teks.trim()).map((s, i) => (
+      {list.map((s, i) => (
         <li key={i} className="break-inside-avoid">
-          <p className="font-medium">{s.teks}</p>
+          {s.tingkat && (i === 0 || list[i - 1].tingkat !== s.tingkat) && (
+            <p className="mb-2 inline-block border-2 border-ink px-3 py-0.5 text-sm font-bold">Pembelajaran Berdiferensiasi: {TINGKAT_LABEL[s.tingkat as Exclude<Tingkat, "">]}</p>
+          )}
+          <p className="flex items-start justify-between gap-4 font-medium"><span>{s.teks}</span>{s.poin > 0 && <span className="shrink-0 border-2 border-ink px-2 text-sm">{s.poin} poin</span>}</p>
           {s.opsi.trim() && <ul className="mt-1 ml-5 list-[lower-alpha]">{s.opsi.split("\n").filter(Boolean).map((o, j) => <li key={j}>{o.replace(/^[a-z][.)]\s*/i, "")}</li>)}</ul>}
           {(s.jenis === "uraian" || s.jenis === "penerapan") && <Garis n={3} />}
           {(s.jenis === "isian" || s.jenis === "bs") && <Garis n={1} />}
@@ -43,6 +47,20 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
           <p className="mt-16 text-left">Nama: <span className="inline-block w-2/3 border-b-2 border-ink align-bottom">&nbsp;</span></p>
         </header>
 
+        {(m.halamanGuru.cp.trim() || m.halamanGuru.tp.length > 0 || m.halamanGuru.materi.length > 0) && (
+          <section className="break-after-page">
+            <p className="text-sm italic">Halaman informasi untuk guru dan pengawas</p>
+            {m.halamanGuru.cp.trim() && <Kotak judul="Capaian Pembelajaran"><p>{m.halamanGuru.cp}</p></Kotak>}
+            {m.halamanGuru.tp.length > 0 && (
+              <Kotak judul="Tujuan Pembelajaran">
+                <table className="w-full border-collapse text-sm"><thead><tr><th className="border border-ink p-1 text-left">Kode TP</th><th className="border border-ink p-1 text-left">Tujuan Pembelajaran</th><th className="border border-ink p-1 text-left">Asesmen</th></tr></thead>
+                  <tbody>{m.halamanGuru.tp.map((x, j) => <tr key={j}><td className="border border-ink p-1">{x.kode}</td><td className="border border-ink p-1">{x.teks}</td><td className="border border-ink p-1">{x.asesmen}</td></tr>)}</tbody></table>
+              </Kotak>
+            )}
+            {m.halamanGuru.materi.length > 0 && <Kotak judul="Materi dan Sub-Materi"><ol className="ml-5 list-decimal">{m.halamanGuru.materi.map((x, j) => <li key={j}>{x}</li>)}</ol></Kotak>}
+          </section>
+        )}
+
         <section className="break-after-page">
           <Judul>Pengantar</Judul>
           {[m.pengantar.salam, m.pengantar.tentang, m.pengantar.mengapa, m.pengantar.caraPakai].filter(Boolean).map((p, i) => <p key={i} className="mt-3">{p}</p>)}
@@ -65,12 +83,14 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
               <ol className="ml-5 list-decimal space-y-3">{s.pemantik.filter(Boolean).map((q, j) => <li key={j}>{q}<Garis n={2} /></li>)}</ol>
             </Kotak>
             {s.bacaan.filter(Boolean).map((p, j) => <p key={j} className="mt-4">{p}</p>)}
-            <Kotak judul={s.aktivitas.judul || "Yuk, Mencoba"}>
-              <p>{s.aktivitas.tujuan}</p>
-              <ol className="mt-2 ml-5 list-decimal">{s.aktivitas.langkah.filter(Boolean).map((l, j) => <li key={j}>{l}</li>)}</ol>
-              <p className="mt-2 font-medium">{s.aktivitas.tugas}</p>
-              <Garis n={4} />
-            </Kotak>
+            {s.aktivitas.filter((a) => a.judul.trim() || a.tujuan.trim()).map((a, j) => (
+              <Kotak key={j} judul={`${a.kode ? `Aktivitas ${a.kode} - ` : ""}${a.judul || "Yuk, Mencoba"}${a.durasi ? `   (${a.durasi} menit)` : ""}`}>
+                <p>{a.tujuan}</p>
+                <ol className="mt-2 ml-5 list-decimal">{a.langkah.filter(Boolean).map((l, k) => <li key={k}>{l}</li>)}</ol>
+                <p className="mt-2 font-medium">{a.tugas}</p>
+                <Garis n={4} />
+              </Kotak>
+            ))}
             <h3 className="mt-6 font-display text-xl font-bold">Latihan</h3>
             <SoalBlok soal={s.formatif} />
             <Kotak judul="Refleksiku">
@@ -82,8 +102,10 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
 
         <section className="break-before-page">
           <Judul>Latihan Akhir Unit</Judul>
+          <p className="mt-2 flex gap-8 text-sm"><span>Nama: ____________________</span><span>Tanggal: ____________</span><span className="ml-auto border-2 border-ink px-3">Skor / Paraf Guru</span></p>
           <SoalBlok soal={m.asesmenAkhir} />
           {m.produk.deskripsi && <Kotak judul={`Karyaku: ${m.produk.jenis}`}><p>{m.produk.deskripsi}</p><Garis n={6} /></Kotak>}
+          {m.produk.rincian.filter((r) => r.judul.trim() || r.isi.trim()).map((r, j) => <Kotak key={j} judul={r.judul}><p>{r.isi}</p></Kotak>)}
           {m.refleksiAkhir.some(Boolean) && <Kotak judul="Refleksi Akhir Unit"><ol className="ml-5 list-decimal space-y-3">{m.refleksiAkhir.filter(Boolean).map((q, j) => <li key={j}>{q}<Garis n={2} /></li>)}</ol></Kotak>}
           {m.glosarium.some((g) => g.istilah) && <Kotak judul="Glosarium"><dl>{m.glosarium.filter((g) => g.istilah).map((g, j) => <div key={j} className="mt-1"><dt className="inline font-bold">{g.istilah}</dt>: <dd className="inline">{g.arti}</dd></div>)}</dl></Kotak>}
         </section>

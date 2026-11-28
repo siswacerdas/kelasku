@@ -1,5 +1,5 @@
 import { btn, field } from "../../components/Fields";
-import { SOAL_LABEL, emptySoal, type Soal, type SoalJenis } from "./model";
+import { SOAL_LABEL, TINGKAT_LABEL, emptySoal, type Soal, type SoalJenis, type Tingkat } from "./model";
 
 export default function SoalList({ label, soal, onChange, min = 1 }: { label: string; soal: Soal[]; onChange: (s: Soal[]) => void; min?: number }) {
   const set = (i: number, p: Partial<Soal>) => onChange(soal.map((s, j) => (j === i ? { ...s, ...p } : s)));
@@ -14,6 +14,10 @@ export default function SoalList({ label, soal, onChange, min = 1 }: { label: st
               <select aria-label={`Jenis soal ${i + 1}`} className={`${field} mt-0 w-auto`} value={s.jenis} onChange={(e) => set(i, { jenis: e.target.value as SoalJenis })}>
                 {(Object.keys(SOAL_LABEL) as SoalJenis[]).map((j) => <option key={j} value={j}>{SOAL_LABEL[j]}</option>)}
               </select>
+              <select aria-label={`Tingkat soal ${i + 1}`} className={`${field} mt-0 w-auto`} value={s.tingkat} onChange={(e) => set(i, { tingkat: e.target.value as Tingkat })}>
+                <option value="">Semua siswa</option>{(Object.keys(TINGKAT_LABEL) as Exclude<Tingkat, "">[]).map((k) => <option key={k} value={k}>{TINGKAT_LABEL[k]}</option>)}
+              </select>
+              <input aria-label={`Poin soal ${i + 1}`} className={`${field} mt-0 w-24`} type="number" min={0} inputMode="numeric" placeholder="Poin" value={s.poin || ""} onChange={(e) => set(i, { poin: Number(e.target.value) })} />
               {soal.length > min && <button onClick={() => onChange(soal.filter((_, j) => j !== i))} className="text-sm text-moss underline">Hapus</button>}
             </div>
             <textarea aria-label={`Teks soal ${i + 1}`} className={field} rows={2} value={s.teks} onChange={(e) => set(i, { teks: e.target.value })} placeholder="Teks soal untuk siswa" />

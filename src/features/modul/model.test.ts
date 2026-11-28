@@ -80,9 +80,9 @@ describe("lintModul (MOD-2: aturan per butir)", () => {
     expect(lvl(b, "MOD-08")).toEqual(["warn"]);
   });
   it("MOD-09: pola aktivitas dan latihan yang berulang diberi saran; kombinasi aktivitas wajib ada", () => {
-    const a = lengkapModul(); a.subunit[1].aktivitas.jenis = a.subunit[2].aktivitas.jenis = "mengamati"; a.subunit[1].formatif = a.subunit[2].formatif;
+    const a = lengkapModul(); a.subunit[1].aktivitas[0].jenis = a.subunit[2].aktivitas[0].jenis = "mengamati"; a.subunit[1].formatif = a.subunit[2].formatif;
     expect(codes(a)).toContain("MOD-09");
-    const b = lengkapModul(); b.subunit[1].aktivitas.jenis = "menulis";
+    const b = lengkapModul(); b.subunit[1].aktivitas[0].jenis = "menulis";
     expect(lintModul(b).some((i) => i.code === "MOD-09" && /berdiskusi/.test(i.message))).toBe(true);
   });
   it("MOD-10: dimensi harus punya wujud tugas (label saja adalah error), 2-4 dimensi", () => {
@@ -102,13 +102,13 @@ describe("lintModul (MOD-2: aturan per butir)", () => {
     expect(lvl(b, "MOD-12")).toEqual(["warn"]);
   });
   it("MOD-13: format cetak tanpa interaktif; format keduanya butuh padanan cetak", () => {
-    const a = lengkapModul(); a.subunit[1].aktivitas.interaktif = true;
+    const a = lengkapModul(); a.subunit[1].aktivitas[0].interaktif = true;
     expect(lvl(a, "MOD-13")).toContain("error");
     a.format = "keduanya";
     expect(lvl(a, "MOD-13")).toContain("error");
-    a.subunit[1].aktivitas.padananCetak = "Tabel isian gunting-tempel";
+    a.subunit[1].aktivitas[0].padananCetak = "Tabel isian gunting-tempel";
     expect(codes(a)).not.toContain("MOD-13");
-    a.format = "digital"; a.subunit[1].aktivitas.padananCetak = "";
+    a.format = "digital"; a.subunit[1].aktivitas[0].padananCetak = "";
     expect(codes(a)).not.toContain("MOD-13");
   });
   it("MOD-14: nilai Islami maksimal 2 titik per subunit; dapat dimatikan per sekolah", () => {
@@ -122,11 +122,51 @@ describe("lintModul (MOD-2: aturan per butir)", () => {
   });
 });
 
+describe("perluasan sesuai modul acuan (aktivitas jamak, diferensiasi, jenis soal baru)", () => {
+  it("MOD-07: pilihan ganda kompleks dihitung sebagai pilihan ganda", () => {
+    const m = lengkapModul();
+    m.subunit[0].formatif = [{ ...m.subunit[0].formatif[0], jenis: "pgk" }, { ...m.subunit[0].formatif[0], jenis: "pg" }, { ...m.subunit[0].formatif[0], jenis: "pgk" }, { ...m.subunit[0].formatif[1], jenis: "uraian" }, { ...m.subunit[0].formatif[2], jenis: "rumpang" }];
+    expect(lintModul(m).some((i) => i.code === "MOD-07" && /50%/.test(i.message))).toBe(true);
+  });
+  it("MOD-07: soal berlabel tingkat diperiksa per tingkat (alternatif), bukan dijumlahkan", () => {
+    const m = lengkapModul();
+    const base = m.subunit[2].formatif; // 3 soal: pg, uraian, penerapan
+    m.subunit[2].formatif = [...base.map((x) => ({ ...x, tingkat: "lower" as const })), ...base.map((x) => ({ ...x, tingkat: "higher" as const }))];
+    expect(lintModul(m).filter((i) => i.code === "MOD-07")).toEqual([]); // 6 soal gabungan tidak dihitung >8 atau menumpuk
+    m.subunit[2].formatif = m.subunit[2].formatif.filter((x) => !(x.tingkat === "higher" && x.jenis === "penerapan"));
+    const msg = lintModul(m).filter((i) => i.code === "MOD-07").map((i) => i.message).join(" ");
+    expect(msg).toMatch(/Higher Ability/);
+    expect(msg).toMatch(/penerapan/);
+  });
+  it("beberapa aktivitas per subunit: jenis dihitung dari semuanya; interaktif tanpa padanan pada aktivitas mana pun ditandai", () => {
+    const m = lengkapModul();
+    m.subunit[0].aktivitas.push({ ...m.subunit[0].aktivitas[0], kode: "1.1.B", jenis: "berdiskusi", interaktif: true, padananCetak: "" });
+    m.format = "keduanya";
+    expect(lintModul(m).some((i) => i.code === "MOD-13" && i.level === "error")).toBe(true);
+    m.format = "cetak";
+    expect(lintModul(m).some((i) => i.code === "MOD-13" && i.level === "error")).toBe(true);
+  });
+  it("migrasi: dokumen lama dengan satu objek aktivitas menjadi daftar", () => {
+    const n = normalizeModul({ subunit: [{ judul: "a", aktivitas: { jenis: "menulis", judul: "Yuk", tujuan: "t", langkah: ["x"], tugas: "k", interaktif: false, padananCetak: "" } } as never] });
+    expect(Array.isArray(n.subunit[0].aktivitas)).toBe(true);
+    expect(n.subunit[0].aktivitas[0]).toMatchObject({ jenis: "menulis", judul: "Yuk", durasi: 0, kode: "" });
+    expect(n.subunit[0].formatif[0]).toMatchObject({ poin: 0, tingkat: "" });
+    expect(n.halamanGuru).toEqual({ cp: "", tp: [], materi: [] });
+    expect(n.produk.rincian).toEqual([]);
+  });
+  it("halaman informasi guru tidak diperiksa sebagai teks siswa (boleh memuat CP dan TP)", () => {
+    const m = lengkapModul();
+    m.halamanGuru = { cp: "Capaian Pembelajaran ...", tp: [{ kode: "TP-01", teks: "Peserta didik dapat ...", asesmen: "Tes" }], materi: ["Modul ajar bab 1"] };
+    expect(codes(m)).not.toContain("MOD-01");
+    expect(studentTexts(m).some((x) => /Capaian Pembelajaran/.test(x.text))).toBe(false);
+  });
+});
+
 describe("normalizeModul, toStoredModul, prefillFromScaffold, studentTexts (DATA-1)", () => {
   it("dokumen sebagian dilengkapi nilai awal", () => {
     const n = normalizeModul({ judul: "X", subunit: [{ judul: "a" } as never] });
     expect(n.subunit[0].formatif).toHaveLength(3);
-    expect(n.subunit[0].aktivitas.langkah).toEqual([""]);
+    expect(n.subunit[0].aktivitas[0].langkah).toEqual([""]);
     expect(n.pengantar.salam).toBe("");
     expect(n.pintuMasuk.sederhana).toBe(false);
   });

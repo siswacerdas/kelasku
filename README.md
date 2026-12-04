@@ -34,11 +34,11 @@ Peran admin berupa *custom claim*, dipasang sekali oleh pemilik proyek:
 Skrip `scripts/cek-deps.mjs` memeriksa dependensi dan menampilkan penyebabnya (paket belum terpasang atau `package.json` belum yang terbaru). Ikuti petunjuk pada pesannya.
 
 ## Mengaktifkan AI untuk admin (Cloud Function)
-Prasyarat: paket Firebase Blaze, peran admin sudah dipasang (lihat atas), dan **akun API Anthropic** di console.anthropic.com dengan saldo (terpisah dari langganan Claude.ai).
-1. `npm i -g firebase-tools` lalu `firebase login`
-2. `firebase functions:secrets:set ANTHROPIC_API_KEY` (tempel kunci API; kunci tidak disimpan di repo)
-3. `cd functions && npm install && cd ..`
-4. `firebase deploy --only functions` (otomatis membangun dahulu). Publikasikan juga `firestore.rules` bila belum.
-5. Opsional ganti model: buat `functions/.env` berisi `ANTHROPIC_MODEL=claude-opus-5-5`, lalu deploy ulang. Bawaan: `claude-sonnet-5-5`.
-6. Masuk sebagai admin, buka RPM > Pustaka, gunakan panel "Susun dengan AI".
-Biaya: tiap pembuatan = 4 sampai 5 panggilan model dengan instruksi sistem sekitar 30 ribu token (di-cache). Pasang *budget alert* di Google Cloud dan Anthropic; batas harian per admin ada di `src/features/rpm-ai/config.ts`.
+AI memakai **Google Gemini** (bukan Anthropic). Prasyarat: paket Firebase Blaze, peran admin sudah dipasang (lihat atas), dan **kunci API Gemini** dari Google AI Studio (aistudio.google.com/apikey).
+1. `npm i -g firebase-tools`, lalu `firebase login` dengan akun yang menjadi Owner/Editor proyek `kelasku-e69c2` (cek dengan `firebase login:list` dan `firebase projects:list`).
+2. `npm --prefix functions install` (folder `functions/` punya dependensi sendiri; wajib setelah clone baru atau setelah `functions/package.json` berubah).
+3. `firebase functions:secrets:set GEMINI_API_KEY` (tempel kunci Gemini; masukan tersembunyi, kunci tidak disimpan di repo).
+4. `firebase deploy --only functions:generateModul,functions:generateRpm` (otomatis membangun dahulu). Hanya dua fungsi itu milik proyek ini; nama fungsi lain akan gagal dengan "No function matches the filter". Publikasikan juga `firestore.rules` bila belum. Pada deploy pertama, API Cloud Run dan Eventarc diaktifkan otomatis; bila gagal karena izin yang belum menyebar, tunggu beberapa menit lalu ulangi.
+5. Opsional, buat `functions/.env` (tidak ikut repo) berisi `GEMINI_MODEL=gemini-3.8-flash` dan/atau `GEMINI_THINKING=low` (pilihan: low, medium, high; makin tinggi makin lambat dan mahal). Bawaan: `gemini-3.8-flash` dengan `low`. Deploy ulang setelah mengubahnya.
+6. Masuk sebagai admin, buka RPM > Pustaka atau Modul siswa > Pustaka, gunakan panel "Susun dengan AI".
+Biaya: tiap pembuatan RPM = 4 sampai 5 panggilan model, tiap modul = 2 + jumlah subunit panggilan, dengan instruksi sistem puluhan ribu token. Pasang *budget alert* di Google Cloud dan pantau kuota di Google AI Studio; batas harian per admin ada di `src/features/rpm-ai/config.ts`. Bila kunci Gemini berada di tingkat gratis, batas laju (429) dapat muncul saat subunit dibuat paralel; fungsi mengulang otomatis sampai 3 kali.

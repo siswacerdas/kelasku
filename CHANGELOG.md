@@ -3,6 +3,26 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.12.3] – 2026-12-04 – AI beralih ke Google Gemini
+**Latar**: pemilik produk memakai kunci API Gemini, bukan Anthropic, untuk proyek ini. Deploy sebelumnya juga meminta `ANTHROPIC_API_KEY`, dan perintah deploy memakai nama fungsi yang bukan milik proyek ini (`analisisKuisLmsAi`, `nilaiTugasLmsAi`: "No function matches the filter").
+
+**Diubah**
+- `functions/src/index.ts`: klien Anthropic diganti **`@google/genai`**; secret kini `GEMINI_API_KEY` (satu-satunya yang ditanyakan saat deploy). Model dan tingkat berpikir dibaca dari `GEMINI_MODEL` dan `GEMINI_THINKING` di `functions/.env` (opsional), bukan `defineString`, sehingga deploy tidak lagi menanyakannya. Bawaan: `gemini-3.8-flash`, tingkat `low`.
+- `src/features/ai-shared/gemini.ts` (baru, 6 uji): keluaran terstruktur lewat mode JSON dengan skema (`responseJsonSchema`) menggantikan tool use; kontrak `callModel` tidak berubah, sehingga perakit, `lintRpm`/`lintModul`, dan `enforcePolicy` tetap sama. Instruksi sistem digabung berurutan; pemakaian token (termasuk cache dan token berpikir) dipetakan ke `Usage`; keluaran terpotong, kosong, atau bukan JSON ditolak dengan pesan jelas; galat sesaat 429/500/503/504 diulang sampai 3 kali dengan jeda (panggilan subunit berjalan paralel dan rawan batas laju).
+- `rpm-ai/config.ts`: `DEFAULT_MODEL` = `gemini-3.8-flash`; `PROMPT_VERSION` RPM naik ke `gen-2` (saluran keluaran berubah).
+- `functions/package.json` dan `package-lock.json`: `@anthropic-ai/sdk` dihapus, `@google/genai` ditambahkan. `build.mjs` dan `cek-install.mjs` disesuaikan. `.gitignore`: `functions/.env` dan `functions/.env.*` (berkas yang dibuat CLI saat deploy).
+- README: langkah pengaktifan AI ditulis ulang (Gemini, akun CLI, perintah deploy yang benar).
+
+**Cek ulang**: AI-1, AI-2, AI-3, AI-4, FN-1, FN-2, DEPLOY-3, DEV-5.
+
+**Teruji**: `tsc`, `npm test` (163 uji), `npm run build`, `npm --prefix functions run build` (tipe terhadap SDK Gemini sungguhan; bundel mengekspor `generateRpm` dan `generateModul`).
+
+**Belum teruji**: panggilan nyata ke API Gemini (belum ada kunci dan jaringan di lingkungan pengembangan ini). Perlu dibuktikan pada deploy pertama: (a) skema keluaran diterima `responseJsonSchema` tanpa galat, (b) mutu dan kepatuhan keluaran Gemini terhadap ceklis (jumlah temuan sisa), (c) apakah tingkat `low` cukup atau perlu `medium`. Hasilkan satu RPM dan satu modul contoh sebelum dipakai massal.
+
+**Pembersihan di komputer pemilik**: hapus `functions/.env.kelasku-e69c2` (berisi `ANTHROPIC_MODEL` hasil deploy lama). Bila saat deploy sebelumnya sebuah nilai dimasukkan untuk `ANTHROPIC_API_KEY`, hapus rahasianya: `firebase functions:secrets:destroy ANTHROPIC_API_KEY`.
+
+**Keputusan yang diambil**: hanya satu penyedia (Gemini), tanpa pilihan ganda di kode, agar deploy tidak meminta rahasia yang tidak dipakai; ganti penyedia di kemudian hari cukup mengganti `ai-shared/gemini.ts` dan baris pembuatan klien di `functions/src/index.ts`.
+
 ## [0.12.2] – 2026-12-04 – Deploy fungsi: pengaman dependensi `functions/`
 **Latar**: `npm --prefix functions run deploy` gagal dengan 10 galat TypeScript (TS2307 "Cannot find module '@anthropic-ai/sdk'", `firebase-admin`, `firebase-functions`, lalu galat `any` implisit turunannya).
 

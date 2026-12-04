@@ -11,6 +11,6 @@ await build({
   outfile: "lib/index.js",
   sourcemap: true,
   loader: { ".md": "text" },
-  external: ["firebase-admin", "firebase-admin/*", "firebase-functions", "firebase-functions/*", "@anthropic-ai/sdk"],
+  external: ["firebase-admin", "firebase-admin/*", "firebase-functions", "firebase-functions/*", "@google/genai"],
 });
 console.log("functions/lib/index.js dibangun");

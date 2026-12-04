@@ -1,16 +1,17 @@
 /**
  * Cloud Function generateRpm dan generateModul: pembuat RPM dan modul siswa dengan AI, KHUSUS ADMIN.
  * - Hanya akun ber-custom-claim admin yang dapat memanggil (diperiksa di sini, bukan di klien).
- * - Kunci API disimpan sebagai secret fungsi; tidak pernah sampai ke klien.
+ * - Kunci API Gemini (GEMINI_API_KEY) disimpan sebagai secret fungsi; tidak pernah sampai ke klien.
  * - Hasil disimpan ke rpmLibrary / modulLibrary dengan status "draf"; penerbitan tetap oleh admin.
  * - Dibatasi DAILY_LIMIT pembuatan per admin per hari (dibagi bersama oleh kedua fungsi).
  */
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { defineSecret, defineString } from "firebase-functions/params";
+import { defineSecret } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
+import { makeGeminiCallModel, normalizeThinking, type GeminiLikeClient } from "../../src/features/ai-shared/gemini";
 import { DAILY_LIMIT, DEFAULT_MODEL, PROMPT_VERSION, REGION } from "../../src/features/rpm-ai/config";
 import { buildLibraryPayload, generateRpmCore } from "../../src/features/rpm-ai/generate";
 import { INSTRUKSI } from "../../src/features/rpm-ai/prompt";
@@ -27,8 +28,10 @@ import bukuModul from "../prompts/buku-saku-modul-v5.md";
 
 initializeApp();
 const db = getFirestore();
-const ANTHROPIC_API_KEY = defineSecret("ANTHROPIC_API_KEY");
-const MODEL = defineString("ANTHROPIC_MODEL", { default: DEFAULT_MODEL });
+const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
+// Opsional lewat functions/.env: GEMINI_MODEL dan GEMINI_THINKING (low | medium | high). Tanpa defineString agar deploy tidak menanyakannya.
+const MODEL = () => process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+const THINKING = () => ({ low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH })[normalizeThinking(process.env.GEMINI_THINKING)];
 
 const SYSTEM: Deps["system"] = [
   { text: INSTRUKSI },
@@ -42,25 +45,9 @@ const SYSTEM_MODUL: Deps["system"] = [
   { text: `# BUKU SAKU MODUL AJAR MANDIRI v5\n\n${bukuModul}\n\n# BUKU SAKU SCAFFOLDING SD v2\n\n${bukuScaffolding}`, cache: true },
 ];
 
-function makeCallModel(client: Anthropic, model: string): Deps["callModel"] {
-  return async (req) => {
-    const res = await client.messages.create({
-      model,
-      max_tokens: req.maxTokens,
-      system: req.system.map((b) => ({ type: "text" as const, text: b.text, ...(b.cache ? { cache_control: { type: "ephemeral" as const } } : {}) })),
-      messages: [{ role: "user", content: req.user }],
-      tools: [{ name: req.tool.name, description: req.tool.description, input_schema: req.tool.schema as Anthropic.Tool.InputSchema }],
-      tool_choice: { type: "tool", name: req.tool.name },
-    });
-    if (res.stop_reason === "max_tokens") throw new Error("Keluaran model terpotong (melebihi batas token).");
-    const block = res.content.find((b) => b.type === "tool_use");
-    if (!block || block.type !== "tool_use") throw new Error("Model tidak mengembalikan keluaran terstruktur.");
-    return {
-      input: block.input,
-      usage: { input: res.usage.input_tokens, output: res.usage.output_tokens, cacheRead: res.usage.cache_read_input_tokens ?? 0, cacheWrite: res.usage.cache_creation_input_tokens ?? 0 },
-    };
-  };
-}
+/** Satu-satunya tempat klien Gemini dibuat; logika pemanggilan, ulang, dan pembacaan keluaran ada di src/features/ai-shared/gemini.ts (teruji). */
+const makeCallModel = (model: string): Deps["callModel"] =>
+  makeGeminiCallModel(new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() }) as unknown as GeminiLikeClient, model, THINKING());
 
 /** Kuota harian per admin (dihitung per percobaan karena biaya sudah timbul). Koleksi aiUsage tertutup bagi klien. */
 async function takeQuota(uid: string) {
@@ -81,7 +68,7 @@ function requireAdmin(req: CallableRequest<unknown>): string {
 }
 
 export const generateRpm = onCall(
-  { region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
+  { region: REGION, secrets: [GEMINI_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
   async (req) => {
     const uid = requireAdmin(req);
 
@@ -89,10 +76,10 @@ export const generateRpm = onCall(
     try { input = validateGenInput(req.data); } catch (e) { throw new HttpsError("invalid-argument", e instanceof Error ? e.message : "Masukan tidak sah."); }
 
     await takeQuota(uid);
-    const model = MODEL.value();
+    const model = MODEL();
     let res;
     try {
-      res = await generateRpmCore(input, { callModel: makeCallModel(new Anthropic({ apiKey: ANTHROPIC_API_KEY.value() }), model), system: SYSTEM });
+      res = await generateRpmCore(input, { callModel: makeCallModel(model), system: SYSTEM });
     } catch (e) {
       logger.error("generateRpm gagal", { uid, error: e instanceof Error ? e.message : String(e) });
       throw new HttpsError("internal", `Penyusunan gagal: ${e instanceof Error ? e.message : "kesalahan tak dikenal"}`);
@@ -107,7 +94,7 @@ export const generateRpm = onCall(
 );
 
 export const generateModul = onCall(
-  { region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
+  { region: REGION, secrets: [GEMINI_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
   async (req) => {
     const uid = requireAdmin(req);
 
@@ -115,10 +102,10 @@ export const generateModul = onCall(
     try { input = validateModulGenInput(req.data); } catch (e) { throw new HttpsError("invalid-argument", e instanceof Error ? e.message : "Masukan tidak sah."); }
 
     await takeQuota(uid);
-    const model = MODEL.value();
+    const model = MODEL();
     let res;
     try {
-      res = await generateModulCore(input, { callModel: makeCallModel(new Anthropic({ apiKey: ANTHROPIC_API_KEY.value() }), model), system: SYSTEM_MODUL });
+      res = await generateModulCore(input, { callModel: makeCallModel(model), system: SYSTEM_MODUL });
     } catch (e) {
       logger.error("generateModul gagal", { uid, error: e instanceof Error ? e.message : String(e) });
       throw new HttpsError("internal", `Penyusunan gagal: ${e instanceof Error ? e.message : "kesalahan tak dikenal"}`);

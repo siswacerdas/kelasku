@@ -66,6 +66,7 @@ Tujuan: hal yang sudah benar tidak rusak lagi saat menambah fitur. Dibaca sebelu
 - **DEV-3** `scripts/cek-deps.mjs` (dijalankan oleh `predev`, `prebuild`, `pretest`) tidak boleh dilepas dari skrip npm. Bila muncul pesannya, ikuti petunjuknya sebelum mencari penyebab lain.
 - **DEV-2** Sebelum push: `npm test` dan `npm run build` keduanya lolos.
 - **DEV-4** Setiap berkas yang diimpor kode harus ada di repo. Setelah menerapkan paket pembaruan, jalankan `npm run build` (menjalankan `tsc`) sebelum commit; galat "Cannot find module './...'" berarti berkas baru dari paket belum tersalin. Paket pembaruan dengan banyak berkas dikemas sebagai zip berstruktur folder asli; salin semuanya.
+- **DEV-5** `functions/` punya `package.json` sendiri: setelah clone baru atau setelah `functions/package.json` berubah, jalankan `npm --prefix functions install` sebelum `npm --prefix functions run build` atau `deploy`. `functions/cek-install.mjs` (skrip `prebuild`) tidak boleh dilepas; bila pesannya muncul, ikuti petunjuknya sebelum mencari penyebab lain.
 
 ### Penayangan
 - **DEPLOY-1** `public/.htaccess` ikut terbawa ke `dist/`; refresh di rute dalam (mis. `/app/kelas`) tidak menghasilkan 404.
@@ -87,3 +88,4 @@ Uji lebar: **360, 390, 768, 1366, 1920, 2560 px** (DevTools → ikon perangkat �
 Format: tanggal – gejala – penyebab akar – perbaikan – kontrak yang ditambahkan.
 
 2026-12-04 – `npm run build` 0.12.0 gagal (14 galat TypeScript) – berkas `modul-ai/types.ts`, `context.ts`, `validate.ts` tidak ada di repo dan `writeSheets` (rpm/excel.ts) belum menerima parameter lebar kolom; paket 0.11.0 tidak terpasang utuh (fungsi `generateModul`, prompt Buku Saku Modul v5, konfigurasi, klien, dan panel AI modul juga hilang) – semuanya dilengkapi, `writeSheets` diberi parameter `widths` opsional – kontrak DEV-4 ditambahkan.
+2026-12-04 – `npm --prefix functions run deploy` gagal dengan 10 galat TS2307/TS7006 pada `functions/src/index.ts` – dependensi `functions/` belum dipasang di komputer lokal (folder itu punya `package.json` sendiri) – ditambahkan `functions/cek-install.mjs` sebagai `prebuild` – kontrak DEV-5 ditambahkan.

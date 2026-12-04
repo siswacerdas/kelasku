@@ -3,6 +3,20 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.12.2] – 2026-12-04 – Deploy fungsi: pengaman dependensi `functions/`
+**Latar**: `npm --prefix functions run deploy` gagal dengan 10 galat TypeScript (TS2307 "Cannot find module '@anthropic-ai/sdk'", `firebase-admin`, `firebase-functions`, lalu galat `any` implisit turunannya).
+
+**Penyebab akar**: bukan galat kode. `functions/` memiliki `package.json` sendiri, dan dependensinya belum dipasang di komputer lokal (`npm install` di folder proyek hanya memasang dependensi aplikasi). Direproduksi dengan menghapus `functions/node_modules`; dengan dependensi terpasang, build fungsi lolos.
+
+**Diperbaiki**
+- `functions/cek-install.mjs` dijalankan otomatis sebagai `prebuild` fungsi (jadi juga sebelum `deploy`): bila dependensi belum terpasang, muncul satu pesan jelas berisi perintah `npm --prefix functions install`, bukan puluhan galat TS2307.
+
+**Cara memperbaiki di komputer Anda**: jalankan `npm --prefix functions install`, lalu `npm --prefix functions run deploy`. Commit `functions/package-lock.json` bila berubah.
+
+**Cek ulang**: FN-1, DEV-1, DEV-5.
+
+**Belum teruji**: `firebase deploy` sendiri (membutuhkan `firebase-tools`, login, dan proyek Firebase; tidak dapat dijalankan di lingkungan pengembangan ini).
+
 ## [0.12.1] – 2026-12-04 – Perbaikan galat build dan AI modul dilengkapi
 **Latar**: `npm run build` pada 0.12.0 gagal dengan 14 galat TypeScript pada 4 berkas. Galat direproduksi pada salinan bersih repo, lalu diperbaiki sampai `tsc`, `npm test` (157 uji), dan `npm run build` lolos.
 

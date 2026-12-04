@@ -6,6 +6,7 @@
     "node": "22"
   },
   "scripts": {
+    "prebuild": "node cek-install.mjs",
     "build": "node build.mjs && tsc --noEmit -p .",
     "deploy": "npm run build && firebase deploy --only functions"
   },

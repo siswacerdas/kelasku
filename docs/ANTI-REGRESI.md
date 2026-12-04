@@ -56,7 +56,7 @@ Tujuan: hal yang sudah benar tidak rusak lagi saat menambah fitur. Dibaca sebelu
 
 ### AI (khusus admin)
 - **AI-1** Hasil AI TIDAK PERNAH berstatus terbit atau siap: selalu `draf` di pustaka (`buildLibraryPayload`, diuji). Penerbitan hanya oleh admin setelah meninjau. Audit mandiri (RPM-04..07) tidak pernah diisi mesin. CP disalin dari bank CP, bukan dari model.
-- **AI-2** Instruksi sistem berversi: mengubah `INSTRUKSI`, skema, atau berkas `functions/prompts/*` berarti menaikkan `PROMPT_VERSION` dan menjalankan uji `generate.test.ts`; setelah deploy, hasilkan satu RPM contoh dan pastikan temuan kunci masih bermunculan sebelum dipakai massal.
+- **AI-2** Instruksi sistem berversi: mengubah `INSTRUKSI`, skema, atau berkas `functions/prompts/*` berarti menaikkan `PROMPT_VERSION` (RPM: `rpm-ai/config.ts`; modul: `modul-ai/config.ts`) dan menjalankan uji `generate.test.ts` terkait; setelah deploy, hasilkan satu RPM contoh dan pastikan temuan kunci masih bermunculan sebelum dipakai massal.
 - **AI-3** Kebijakan yang bersumber dari masukan admin (PAK kosong, Islami nonaktif, format cetak, jumlah subunit = jumlah tangga, audit pintu masuk kosong) ditegakkan secara deterministik di `enforcePolicy` setelah setiap keluaran model dan setelah perbaikan; dilarang menggantinya dengan permintaan di dalam prompt saja. Kebijakan baru ditambahkan ke `enforcePolicy` beserta ujinya.
 - **FN-1** Fungsi dibundel dari `src/` yang sama (`functions/build.mjs`); validator mutu tidak boleh diduplikasi di dalam `functions/`. `npm --prefix functions run build` harus lolos (tipe dan bundel) sebelum deploy. Kunci API hanya sebagai secret fungsi; dilarang ada di kode, `.env` klien, atau repo.
 - **FN-2** Setiap fungsi yang dapat dipanggil klien wajib memeriksa `request.auth` dan claim di server, memvalidasi masukan, dan memiliki batas pemakaian.
@@ -86,4 +86,4 @@ Uji lebar: **360, 390, 768, 1366, 1920, 2560 px** (DevTools → ikon perangkat �
 ## Riwayat regresi
 Format: tanggal – gejala – penyebab akar – perbaikan – kontrak yang ditambahkan.
 
-2026-11-28 – `npm run build` 0.12.0 gagal (14 galat TypeScript) – berkas `modul-ai/types.ts`, `context.ts`, `validate.ts` tidak ada di repo dan `writeSheets` (rpm/excel.ts) belum menerima parameter lebar kolom; paket 0.11.0 tampaknya tidak terpasang utuh – berkas disusun ulang, `writeSheets` diberi parameter `widths` opsional – kontrak DEV-4 ditambahkan.
+2026-12-04 – `npm run build` 0.12.0 gagal (14 galat TypeScript) – berkas `modul-ai/types.ts`, `context.ts`, `validate.ts` tidak ada di repo dan `writeSheets` (rpm/excel.ts) belum menerima parameter lebar kolom; paket 0.11.0 tidak terpasang utuh (fungsi `generateModul`, prompt Buku Saku Modul v5, konfigurasi, klien, dan panel AI modul juga hilang) – semuanya dilengkapi, `writeSheets` diberi parameter `widths` opsional – kontrak DEV-4 ditambahkan.

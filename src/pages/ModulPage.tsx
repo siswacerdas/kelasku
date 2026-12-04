@@ -11,6 +11,7 @@ import { subscribeTp } from "../features/tp/api";
 import type { TpDoc } from "../features/tp/model";
 import { copyModulFromLibrary, deleteModul, deleteModulLibrary, saveModulLibrary, subscribeModul, subscribeModulLibrary, type ModulLibraryDoc } from "../features/modul/api";
 import ModulEditor from "../features/modul/ModulEditor";
+import ModulAiPanel from "../features/modul-ai/AiPanel";
 import { countIssues, emptyModul, lintModul, prefillFromScaffold, type ModulDoc, type ModulFields } from "../features/modul/model";
 
 type Editing = { mode: "mine" | "library"; id: string | null; fields: ModulFields };
@@ -96,6 +97,7 @@ export default function ModulPage() {
           </div>
         ) : <p className="mt-2 text-moss">Pustaka dikelola admin. Pilih modul di bawah, lalu tekan Gunakan untuk menyalinnya dan menyesuaikannya dengan kelas Anda.</p>}
       </section>
+      {tab === "library" && isAdmin && <ModulAiPanel ws={ws} cp={cp} onDone={(m) => { setInfo(m); setError(null); }} />}
 
       {tab === "mine" ? (
         mine === null ? <p className="mt-10 text-moss">Memuat…</p> : mine.length === 0 ? (

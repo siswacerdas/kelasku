@@ -3,7 +3,7 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
-## [0.12.1] – 2026-11-28 – Perbaikan galat build: berkas AI modul yang hilang
+## [0.12.1] – 2026-12-04 – Perbaikan galat build dan AI modul dilengkapi
 **Latar**: `npm run build` pada 0.12.0 gagal dengan 14 galat TypeScript pada 4 berkas. Galat direproduksi pada salinan bersih repo, lalu diperbaiki sampai `tsc`, `npm test` (157 uji), dan `npm run build` lolos.
 
 **Penyebab akar**
@@ -16,9 +16,17 @@ Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperb
 
 **Cek ulang**: AI-1, AI-3, MOD-3, RPM-3, DEV-2, DEV-4.
 
-**Belum ada di repo (temuan, belum dikerjakan di rilis ini)**: pencarian di repo tidak menemukan `generateModul` di `functions/src/index.ts`, `functions/prompts/` untuk Buku Saku Modul v5, konstanta modul di konfigurasi AI, maupun panel "Susun dengan AI" di `ModulPage.tsx`. Entri 0.11.0 mencatat semuanya sudah ada, jadi kemungkinan sebagian paket 0.11.0 belum terpasang. `firestore.rules` sudah memuat `modulLibrary`. Perlu dipastikan dulu sebelum dilanjutkan.
+**Ditambah (bagian 0.11.0 yang ternyata belum ada di repo; kini dilengkapi)**
+- `functions/src/index.ts`: Cloud Function **`generateModul`** (khusus admin, kuota harian dibagi bersama `generateRpm`, hasil ke `modulLibrary` berstatus draf) dan pemeriksaan `requireAdmin` yang dipakai kedua fungsi. Instruksi sistem memuat Buku Saku Modul v5 dan Scaffolding v2 (di-cache).
+- `functions/prompts/buku-saku-modul-v5.md`: Buku Saku Modul Ajar Mandiri v5 (dari berkas Word pemilik produk).
+- `src/features/modul-ai/config.ts` (`FUNCTION_NAME`, `PROMPT_VERSION` = `modul-v5|scaffolding-v2|gen-1`; wilayah, kuota, dan model dipakai bersama AI RPM), `client.ts` (`generateModulAi`), dan `AiPanel.tsx`: panel **Susun dengan AI** di tab Pustaka modul (admin), memilih alternatif scaffolding dari TP siap, judul unit, format, Elemen PAK, dan arahan.
+- `src/pages/ModulPage.tsx`: memasang panel tersebut di tab Pustaka untuk admin.
 
-**Belum teruji**: panggilan AI nyata dan deploy fungsi (tidak dapat dijalankan di lingkungan pengembangan ini).
+**Cek ulang tambahan**: AI-2, FN-1, FN-2, ROLE-1, LAYOUT-1 s.d. LAYOUT-6 pada panel AI di tab Pustaka modul (360 px dan 1920 px). **Fungsi harus di-deploy ulang** (`npm --prefix functions run deploy`) agar `generateModul` aktif.
+
+**Teruji**: `tsc`, `npm test` (157 uji), `npm run build`, dan `npm --prefix functions run build` (tipe dan bundel; bundel mengekspor `generateRpm` dan `generateModul`).
+
+**Belum teruji**: panggilan AI nyata ke API Anthropic, deploy fungsi, serta tampilan panel di peramban sungguhan (tidak dapat dijalankan di lingkungan pengembangan ini).
 
 **Catatan**: nomor versi di `package.json` sengaja tidak diubah agar `package-lock.json` tidak ikut berubah.
 

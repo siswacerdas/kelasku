@@ -3,6 +3,26 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.16.0] – 2026-12-06 – Baris dokumen seragam, pratinjau kertas, keadaan kosong menyeluruh
+**Latar**: lanjutan penilaian halaman kerja inti. Temuan: baris RPM dan modul hanya teks dengan tautan kecil, pratinjau modul berupa kotak putih tanpa kesan dokumen, dan keadaan kosong di Alur, Tangga, RPM, Modul masih dua baris teks.
+
+**Ide visual**: dokumen diperlakukan sebagai benda: baris daftar punya aksi utama yang jelas, dan pratinjau modul tampak seperti selembar kertas di atas meja.
+
+**Ditambah**: `components/BarisDokumen.tsx` (slot: keterangan, judul, penanda, ringkasan, aksi utama, aksi lain).
+
+**Diubah**
+- `RpmPage` dan `ModulPage`: empat daftar (saya dan pustaka) memakai `BarisDokumen`; "Buka" dan "Gunakan" menjadi tombol berbingkai. Seluruh perilaku (buka, gunakan, ubah, terbitkan, konfirmasi hapus, status, ceklis mutu) dipertahankan karena potongan JSX aslinya dipindah ke slot, tidak ditulis ulang.
+- `ModulPreview`: tampilan layar berupa kertas hangat di atas meja; saat cetak tetap putih polos (`print:` pada pembungkus dan lembar). Isi dan huruf dokumen tidak diubah.
+- `EmptyState` dipasang di `AlurPage`, `TanggaPage` (dua keadaan, dengan aksi "Tambah kelas" dan "Susun TP"), `RpmPage`, dan `ModulPage`.
+
+**Cek ulang**: UI-2, UI-7 (baru), cetak atau simpan PDF modul (isi tidak boleh bergeser, tidak ada latar abu-abu atau bayangan di hasil cetak), perilaku tombol Buka, Gunakan, Ubah, Terbitkan, Hapus di RPM dan Modul (admin dan guru), LAYOUT-1 sampai LAYOUT-6.
+
+**Teruji**: `tsc`, `npm test` (182 uji), `npm run build`; tangkapan layar nyata daftar RPM, daftar Modul (PC), RPM kosong, dan pratinjau modul di layar.
+
+**Belum teruji**: hasil cetak atau PDF sungguhan setelah perubahan pratinjau (hanya diperiksa lewat aturan `print:`), aksi admin pada pustaka (tidak ada data pustaka di data contoh), dan tampilan HP baris modul.
+
+**Belum dikerjakan**: halaman Pengaturan, editor RPM dan modul, pratinjau RPM, serta halaman placeholder (Asesmen, Nilai, Dokumen).
+
 ## [0.15.0] – 2026-12-06 – Halaman kerja: jejak di kepala halaman dan jejak per TP
 **Latar**: setelah beranda, halaman kerja inti dinilai dengan data contoh lengkap (TP, alur, tangga, RPM, modul). Temuan: tiap halaman berdiri sendiri, tidak ada tanda posisinya dalam rantai, dan baris TP tidak menunjukkan sampai mana sebuah TP sudah dipakai.
 

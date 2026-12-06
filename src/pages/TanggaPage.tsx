@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 import { loadCp, type CpData } from "../features/cp/data";
 import { subscribeClasses } from "../features/kelas/api";
 import type { ClassDoc } from "../features/kelas/types";
@@ -52,7 +53,7 @@ export default function TanggaPage() {
       {classes === null || tps === null || scaffolds === null ? (
         <p className="mt-10 text-moss">Memuat…</p>
       ) : classes.length === 0 ? (
-        <div className="garis-buku mt-10 max-w-xl pb-3"><p>Belum ada kelas. Tangga disusun per kelas,</p><p>karena profil tiap kelas bisa berbeda.</p></div>
+        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<Link to="/app/kelas" className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</Link>}>Tangga disusun per kelas, karena profil tiap kelas bisa berbeda.</EmptyState>
       ) : (
         <>
           <div className="mt-8 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -64,10 +65,9 @@ export default function TanggaPage() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="garis-buku mt-10 max-w-xl pb-3">
-              <p>Belum ada TP untuk kelas {cls?.grade}.</p>
-              <p><Link to="/app/perencanaan/tujuan" className="underline">Susun TP lebih dulu</Link>, lalu kembali ke sini.</p>
-            </div>
+            <EmptyState judul={`Belum ada TP untuk kelas ${cls?.grade}`} bayangan="lembar" aksi={<Link to="/app/perencanaan/tujuan" className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Susun TP</Link>}>
+              Tangga dibuat dari TP. Susun TP lebih dulu, lalu kembali ke sini.
+            </EmptyState>
           ) : (
             <ol className="mt-6">
               {rows.map((t) => {

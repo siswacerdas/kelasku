@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import BarisDokumen from "../components/BarisDokumen";
 import { loadCp, type CpData } from "../features/cp/data";
 import { subscribeClasses } from "../features/kelas/api";
 import type { ClassDoc } from "../features/kelas/types";
@@ -101,22 +103,21 @@ export default function ModulPage() {
 
       {tab === "mine" ? (
         mine === null ? <p className="mt-10 text-moss">Memuat…</p> : mine.length === 0 ? (
-          <div className="garis-buku mt-10 max-w-xl pb-3"><p>Belum ada modul. Susun dari tangga scaffolding Anda,</p><p>atau gunakan modul dari pustaka.</p></div>
+          <EmptyState judul="Belum ada modul" bayangan="lembar">Susun dari tangga scaffolding Anda, atau gunakan modul dari pustaka. Jumlah subunit mengikuti jumlah anak tangga.</EmptyState>
         ) : (
           <ol className="mt-4">
             {mine.map((r) => {
               const c = countIssues(lintModul(r, { islami }));
               return (
-                <li key={r.id} className="border-b border-mist py-5">
-                  <p className="text-sm font-medium text-moss">{mapelName(r.mapelId)}, kelas {r.grade || "?"}, {r.subunit.length} subunit{r.sumber ? ", dari pustaka" : ""}</p>
-                  <p className="mt-1 font-display text-lg font-semibold">{r.judul || "(tanpa judul)"}</p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                    <span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>
-                    <span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>
-                    <button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r })} className="font-semibold underline">Buka</button>
+                <BarisDokumen key={r.id}
+                  meta={<>{mapelName(r.mapelId)}, kelas {r.grade || "?"}, {r.subunit.length} subunit{r.sumber ? ", dari pustaka" : ""}</>} judul={<>{r.judul || "(tanpa judul)"}</>}
+                  penanda={<span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
+                  ringkas={<span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>}
+                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r })} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Buka</button>}
+                  lain={<>
                     {confirming === r.id ? (<><button onClick={async () => { try { await deleteModul(ws, r.id); } catch { setError("Modul belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(r.id)} className="text-moss underline">Hapus</button>}
-                  </p>
-                </li>
+                  </>}
+                />
               );
             })}
           </ol>
@@ -128,23 +129,22 @@ export default function ModulPage() {
             <label className="block"><span className="font-medium">Mata pelajaran</span><select className={sel} value={filterMapel} onChange={(e) => setFilterMapel(e.target.value)}><option value="">Semua</option>{cp?.mapel.map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}</select></label>
           </div>
           {library === null ? <p className="mt-10 text-moss">Memuat…</p> : shownLib.length === 0 ? (
-            <div className="garis-buku mt-10 max-w-xl pb-3"><p>Belum ada modul di pustaka untuk pilihan ini.</p><p>{isAdmin ? "Buat modul pertama di atas." : "Pustaka terus ditambah."}</p></div>
+            <EmptyState judul="Belum ada modul di pustaka untuk pilihan ini" bayangan="lembar">{isAdmin ? "Buat modul pertama di atas." : "Pustaka terus ditambah."}</EmptyState>
           ) : (
             <ol className="mt-4">
               {shownLib.map((l) => (
-                <li key={l.id} className="border-b border-mist py-5">
-                  <p className="text-sm font-medium text-moss">{mapelName(l.mapelId)}, kelas {l.grade || "?"}, {l.subunit.length} subunit</p>
-                  <p className="mt-1 font-display text-lg font-semibold">{l.judul}</p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                    {isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
-                    <button onClick={() => useLibrary(l)} disabled={busy} className="font-semibold underline">Gunakan</button>
+                <BarisDokumen key={l.id}
+                  meta={<>{mapelName(l.mapelId)}, kelas {l.grade || "?"}, {l.subunit.length} subunit</>} judul={<>{l.judul}</>}
+                  penanda={isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
+                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Gunakan</button>}
+                  lain={<>
                     {isAdmin && (<>
                       <button onClick={() => setEditing({ mode: "library", id: l.id, fields: l })} className="underline">Ubah</button>
                       <button onClick={() => togglePublish(l)} className="underline">{l.status === "terbit" ? "Tarik dari pustaka" : "Terbitkan"}</button>
                       {confirming === l.id ? (<><button onClick={async () => { try { await deleteModulLibrary(l.id); } catch { setError("Modul pustaka belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(l.id)} className="text-moss underline">Hapus</button>}
                     </>)}
-                  </p>
-                </li>
+                  </>}
+                />
               ))}
             </ol>
           )}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 import { FASE_LABEL, loadCp, type CpData, type FaseKey } from "../features/cp/data";
 import { subscribeTp } from "../features/tp/api";
 import { faseOfGrade, type TpDoc } from "../features/tp/model";
@@ -59,7 +60,7 @@ export default function AlurPage() {
       </div>
 
       {!mapel ? (
-        <div className="garis-buku mt-10 max-w-xl pb-3"><p>Pilih mata pelajaran untuk melihat alurnya.</p><p>Alur dibangun dari TP yang sudah Anda susun.</p></div>
+        <EmptyState judul="Pilih mata pelajaran" bayangan="tabel">Alur dibangun dari TP yang sudah Anda susun. Pilih mata pelajaran dan fase di atas untuk melihat urutan dan prasyaratnya.</EmptyState>
       ) : list === null ? (
         <p className="mt-10 text-moss">Memuat TP…</p>
       ) : (

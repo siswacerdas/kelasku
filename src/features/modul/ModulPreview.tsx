@@ -38,7 +38,8 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
       </div>
       <p className="mt-2 text-sm text-moss print:hidden">Gunakan menu cetak peramban lalu pilih "Simpan sebagai PDF". Hanya teks siswa yang tercetak.</p>
 
-      <article className="mx-auto mt-6 max-w-[48rem] bg-white p-8 leading-relaxed print:mt-0 print:max-w-none print:p-0">
+      <div className="mt-6 rounded-lg bg-mist/50 px-2 py-6 sm:px-8 print:mt-0 print:bg-transparent print:p-0">
+      <article className="mx-auto max-w-[48rem] border border-mist bg-kertas p-6 leading-relaxed shadow-sm sm:p-10 print:max-w-none print:border-0 print:bg-white print:p-0 print:shadow-none">
         <header className="break-after-page border-4 border-ink p-8 text-center">
           <p className="font-display text-lg">{mapelNama}</p>
           <h1 className="mt-6 font-display text-5xl font-extrabold">{m.judul || "(judul unit)"}</h1>
@@ -120,6 +121,7 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
           </section>
         )}
       </article>
+      </div>
     </div>
   );
 }

@@ -50,3 +50,9 @@ Penilaian awal (dengan tangkapan layar nyata): identitas "buku kerja guru" hanya
 - Tombol "Ubah" pada baris TP berupa tombol berbingkai; "Hapus" tetap teks, karena berbahaya dan tidak perlu menonjol.
 - **Belum**: baris daftar RPM dan modul masih pola lama (teks dan tautan); pratinjau dokumen belum memakai `.lembar`; halaman Alur dan Tangga belum diberi keadaan kosong atau pengelompokan baru.
 
+## Revisi 0.16.0: baris dokumen, pratinjau kertas, keadaan kosong menyeluruh
+- `BarisDokumen`: baris daftar seragam untuk RPM dan modul (keterangan kecil, judul, penanda status, ringkasan mutu di kiri; aksi utama berbingkai dan aksi sekunder berupa teks di kanan pada layar lebar). Tombol berbahaya (Hapus) tetap teks.
+- Pratinjau modul: di layar tampil sebagai kertas hangat di atas meja (latar mist), tanpa mengubah isi atau huruf dokumen; saat cetak kembali putih polos.
+- `EmptyState` kini dipakai di Kelas, Tujuan, Alur, Tangga, RPM, dan Modul (termasuk pustaka). Pengecualian: pencarian CP tanpa hasil dan "Belum ada TP di kelas ini" pada Alur (blok kecil di dalam kolom).
+- **Belum**: halaman Pengaturan, Dokumen, Asesmen, Nilai (placeholder) dan editor RPM dan modul belum ditinjau ulang; pratinjau RPM belum ada.
+

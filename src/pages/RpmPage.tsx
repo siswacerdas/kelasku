@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import BarisDokumen from "../components/BarisDokumen";
 import { loadCp, type CpData } from "../features/cp/data";
 import { subscribeTp } from "../features/tp/api";
 import { composeTp, faseOfGrade, type TpDoc } from "../features/tp/model";
@@ -138,22 +140,21 @@ export default function RpmPage() {
 
       {tab === "mine" ? (
         mine === null ? <p className="mt-10 text-moss">Memuat…</p> : mine.length === 0 ? (
-          <div className="garis-buku mt-10 max-w-xl pb-3"><p>Belum ada RPM. Ketik sendiri, unggah dari template,</p><p>atau gunakan RPM dari pustaka.</p></div>
+          <EmptyState judul="Belum ada RPM" bayangan="lembar">Ketik sendiri, unggah dari template Excel, atau gunakan RPM dari pustaka. Memulai dari TP membuat sebagian besar isian terisi otomatis.</EmptyState>
         ) : (
           <ol className="mt-4">
             {mine.map((r) => {
               const c = countIssues(lintRpm(r, { tp: tpOf(r.tpId), school, teacherName }));
               return (
-                <li key={r.id} className="border-b border-mist py-5">
-                  <p className="text-sm font-medium text-moss">{mapelName(r.mapelId)}, kelas {r.grade || "?"}, pertemuan {r.pertemuanKe} dari {r.dariPertemuan}{r.sumber ? ", dari pustaka" : ""}</p>
-                  <p className="mt-1 font-display text-lg font-semibold">{r.topik || "(tanpa topik)"}</p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                    <span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>
-                    <span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>
-                    <button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r, notes: [] })} className="font-semibold underline">Buka</button>
+                <BarisDokumen key={r.id}
+                  meta={<>{mapelName(r.mapelId)}, kelas {r.grade || "?"}, pertemuan {r.pertemuanKe} dari {r.dariPertemuan}{r.sumber ? ", dari pustaka" : ""}</>} judul={<>{r.topik || "(tanpa topik)"}</>}
+                  penanda={<span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
+                  ringkas={<span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>}
+                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r, notes: [] })} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Buka</button>}
+                  lain={<>
                     {confirming === r.id ? (<><button onClick={async () => { try { await deleteRpm(ws, r.id); } catch { setError("RPM belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(r.id)} className="text-moss underline">Hapus</button>}
-                  </p>
-                </li>
+                  </>}
+                />
               );
             })}
           </ol>
@@ -165,23 +166,22 @@ export default function RpmPage() {
             <label className="block"><span className="font-medium">Mata pelajaran</span><select className={sel} value={filterMapel} onChange={(e) => setFilterMapel(e.target.value)}><option value="">Semua</option>{cp?.mapel.map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}</select></label>
           </div>
           {library === null ? <p className="mt-10 text-moss">Memuat…</p> : shownLib.length === 0 ? (
-            <div className="garis-buku mt-10 max-w-xl pb-3"><p>Belum ada RPM di pustaka untuk pilihan ini.</p><p>{isAdmin ? "Buat RPM pertama di atas." : "Pustaka terus ditambah."}</p></div>
+            <EmptyState judul="Belum ada RPM di pustaka untuk pilihan ini" bayangan="lembar">{isAdmin ? "Buat RPM pertama di atas." : "Pustaka terus ditambah."}</EmptyState>
           ) : (
             <ol className="mt-4">
               {shownLib.map((l) => (
-                <li key={l.id} className="border-b border-mist py-5">
-                  <p className="text-sm font-medium text-moss">{mapelName(l.mapelId)}, kelas {l.grade || "?"}, pertemuan {l.pertemuanKe} dari {l.dariPertemuan}</p>
-                  <p className="mt-1 font-display text-lg font-semibold">{l.judul || l.topik}</p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                    {isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
-                    <button onClick={() => useLibrary(l)} disabled={busy} className="font-semibold underline">Gunakan</button>
+                <BarisDokumen key={l.id}
+                  meta={<>{mapelName(l.mapelId)}, kelas {l.grade || "?"}, pertemuan {l.pertemuanKe} dari {l.dariPertemuan}</>} judul={<>{l.judul || l.topik}</>}
+                  penanda={isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
+                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Gunakan</button>}
+                  lain={<>
                     {isAdmin && (<>
                       <button onClick={() => setEditing({ mode: "library", id: l.id, fields: l, judul: l.judul, notes: [] })} className="underline">Ubah</button>
                       <button onClick={() => togglePublish(l)} className="underline">{l.status === "terbit" ? "Tarik dari pustaka" : "Terbitkan"}</button>
                       {confirming === l.id ? (<><button onClick={async () => { try { await deleteLibrary(l.id); } catch { setError("RPM pustaka belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(l.id)} className="text-moss underline">Hapus</button>}
                     </>)}
-                  </p>
-                </li>
+                  </>}
+                />
               ))}
             </ol>
           )}

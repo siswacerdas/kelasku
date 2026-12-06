@@ -1,11 +1,11 @@
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
-import ContohLembar from "../components/ContohLembar";
+import DemoIsiSekali from "../components/DemoIsiSekali";
 import Logo from "../components/Logo";
 
 /**
- * Halaman masuk. Ide visual: bukan slogan di samping tombol, melainkan lembar RPM contoh yang terpotong di tepi layar,
- * dengan catatan tepi biru pena yang menunjukkan dari langkah mana tiap bagian diisi.
+ * Halaman masuk. Ide visual: kolom ink berisi tombol, dan sisi kanan memuat peragaan "ketik sekali" yang sama dengan halaman depan
+ * (judul bertanda stabilo, lalu dua dokumen yang mengambil tujuan yang diketik).
  */
 export default function LoginPage() {
   const { user, loading, error, signInWithGoogle } = useAuth();
@@ -33,9 +33,11 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <section aria-label="Contoh hasil" className="hidden overflow-hidden bg-paper px-10 py-14 lg:flex lg:flex-col lg:justify-center xl:px-16">
-        <p className="max-w-[48ch] font-display text-2xl font-semibold leading-snug">Isian Anda di tiap langkah muncul lagi di dokumen berikutnya.</p>
-        <div className="mt-8 max-h-[44rem] overflow-hidden"><ContohLembar /></div>
+      <section aria-label="Peragaan ketik sekali" className="hidden overflow-hidden bg-paper px-10 py-14 lg:flex lg:flex-col lg:justify-center xl:px-16">
+        <p className="max-w-[20ch] text-balance font-display text-4xl font-extrabold leading-[1.05] xl:text-5xl">
+          Tujuan yang sama, jangan diketik <span className="stabilo stabilo-baru">berulang kali</span>.
+        </p>
+        <DemoIsiSekali ringkas className="mt-8" />
       </section>
     </main>
   );

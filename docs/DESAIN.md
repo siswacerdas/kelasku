@@ -56,3 +56,19 @@ Penilaian awal (dengan tangkapan layar nyata): identitas "buku kerja guru" hanya
 - `EmptyState` kini dipakai di Kelas, Tujuan, Alur, Tangga, RPM, dan Modul (termasuk pustaka). Pengecualian: pencarian CP tanpa hasil dan "Belum ada TP di kelas ini" pada Alur (blok kecil di dalam kolom).
 - **Belum**: halaman Pengaturan, Dokumen, Asesmen, Nilai (placeholder) dan editor RPM dan modul belum ditinjau ulang; pratinjau RPM belum ada.
 
+## Revisi 0.17.0: halaman depan dibangun ulang
+Penilaian pemilik: halaman depan 0.14.0 generik dan membuat orang menutup halaman. Diagnosis: komposisi SaaS standar (judul besar kiri, kartu kecil kanan); tidak ada masalah yang dikenali guru; klaim hanya tertulis; lembar contoh terlalu kecil dan statis.
+
+**Konsep baru: klaim dibuktikan, bukan ditulis.**
+- **Peragaan "ketik sekali"** tepat di bawah judul: pengunjung mengetik satu tujuan pembelajaran (tulisan biru pena) dan empat dokumen contoh (Alur, Tangga, RPM, Modul siswa) mengambilnya, ditandai **stabilo** kuning, dengan bahasa tiap dokumen ("Peserta didik mampu...", "Kamu akan dapat..."). Tiga contoh siap pilih. Tidak menyimpan apa pun.
+- **Masalah yang dikenali guru**: deretan nama berkas berserakan (`RPM_IPAS_5A_FINAL_fix(2).docx`) dengan kalimat "Satu perubahan kecil, enam berkas dibuka", lalu jawabannya: tujuan hanya ada di satu tempat.
+- **Judul** langsung ke masalah ("Tujuan yang sama, jangan diketik berulang kali") dengan stabilo pada frasa kuncinya, dan catatan pembuka bertulisan tangan.
+- **Perangkat baru**: `.stabilo` (penanda kuning, digoreskan sekali saat contoh diganti; mati bila pengguna memilih gerak minimal), `font-tulisan` (Caveat) untuk catatan pendek.
+- Bagian jejak berjahit, "Sudah tersedia dan Menyusul", dan penutup dipertahankan.
+
+## Revisi 0.18.0: cuplikan, paket, dan halaman masuk selaras
+Referensi pemilik: template Figma "Educate" (landing page perangkat lunak sekolah). Dinilai sebagai daftar bagian, bukan arah tampilan: gradasi ungu, foto stok, tiga kartu ikon pastel, dan kartu bernomor adalah bentuk generik yang justru dihindari; testimoni dan angka pengguna karangan tidak ditiru.
+- **Cuplikan aplikasi** ("Begini rupa ruang kerjanya"): dua blok berselang-seling dengan tangkapan layar nyata (Beranda dan daftar Tujuan) dalam bingkai jendela. Tidak ada ilustrasi stok.
+- **Paket** (`PaketHarga`): Gratis (kertas berbingkai) dan Premium (terbalik, latar ink); data dari `app/paket.ts`. Harga belum ada: tampil "Segera diumumkan". Tanpa tombol bulanan/tahunan sebelum ada harga.
+- **Masuk**: sisi kanan memakai peragaan "ketik sekali" versi ringkas (judul bertanda stabilo, lalu RPM dan modul). Komponen `ContohLembar` dihapus karena tidak dipakai lagi.
+

@@ -3,6 +3,44 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.18.0] – 2026-12-06 – Cuplikan aplikasi, paket, dan halaman masuk selaras
+**Latar**: pemilik membagikan template Figma "Educate" sebagai referensi. Hasil telaah (ringkas, rincian di `docs/DESAIN.md`): bentuk tampilannya generik dan tidak ditiru; yang diambil hanya daftar bagian yang berguna untuk situs komersial. Pemilik memilih: cuplikan aplikasi, paket Gratis dan Premium, dan halaman masuk yang selaras.
+
+**Ditambah**
+- Bagian "Begini rupa ruang kerjanya" di halaman depan: dua tangkapan layar nyata (`public/cuplikan/beranda.webp` 57 KB, `tujuan.webp` 73 KB), diambil dari tampilan guru biasa dengan data contoh (tanpa menu admin, tanpa nama atau surel asli), dengan `alt` yang menjelaskan isinya dan `loading="lazy"`.
+- Bagian "Mulai gratis. Tambah AI bila perlu." dengan `components/PaketHarga.tsx` dan `app/paket.ts` (3 uji). **Harga Premium dan kuota belum diisi** (tampil "Segera diumumkan"); paket Premium bertanda "Segera dibuka" tanpa tombol beli.
+- Tautan menu "Di dalamnya" dan "Paket"; menu tautan halaman depan kini tampil mulai lebar 768 px agar tidak sesak.
+
+**Diubah**
+- `LoginPage`: sisi kanan memuat peragaan "ketik sekali" versi ringkas (prop `ringkas` pada `DemoIsiSekali`).
+
+**Dihapus**: `src/components/ContohLembar.tsx` (tidak dipakai lagi). **Hapus berkas itu di komputer Anda** bila masih ada.
+
+**Cek ulang**: UI-3, UI-8, UI-9 (baru), LAYOUT-1 sampai LAYOUT-6 untuk halaman depan dan masuk (360, 1440, 1920 px), ukuran dan kecepatan muat gambar, tautan jangkar menu.
+
+**Teruji**: `tsc`, `npm test` (189 uji), `npm run build` (gambar masuk ke `dist/cuplikan`), tangkapan layar nyata halaman depan penuh dan halaman masuk (PC dan HP).
+
+**Belum teruji**: tampilan bagian paket di HP secara rinci, dan kecepatan muat gambar pada koneksi lambat.
+
+**Menunggu keputusan pemilik**: harga Premium, kuota per bulan, dan kapan Premium dibuka. Premium baru bisa dipakai guru setelah penyimpanan hasil AI ke ruang kerja pribadi dibuat (utang AI-5). **Belum dikerjakan**: FAQ, testimoni (menunggu pengguna nyata), Kebijakan Privasi dan Syarat, gambar Open Graph.
+
+## [0.17.0] – 2026-12-06 – Halaman depan dibangun ulang: peragaan "ketik sekali"
+**Latar**: pemilik menilai halaman depan 0.14.0 generik ("cukup membuat orang menutup halaman"). Penilaian saya setuju: komposisi SaaS standar, tanpa masalah yang dikenali guru, klaim hanya tertulis.
+
+**Ide visual**: klaim produk dibuktikan di layar. Pengunjung mengetik satu tujuan pembelajaran dan melihat empat dokumen mengambilnya (ditandai stabilo). Lalu masalah yang dikenali guru (satu perubahan, enam berkas) dan jejak berjahit sebagai jawabannya. Rincian di `docs/DESAIN.md` (Revisi 0.17.0).
+
+**Ditambah**: `components/DemoIsiSekali.tsx`; `app/demo.ts` (murni, 4 uji); kelas `.stabilo` dan `.stabilo-baru`; huruf tulisan tangan `font-tulisan` (Caveat, ditambahkan di `index.html`).
+
+**Diubah**: `LandingPage` ditulis ulang (judul masalah, peragaan, bagian "Masalahnya", jejak, tersedia dan menyusul, penutup). Teks "wali kelas SD", "saat ini gratis dipakai", dan contoh nama berkas adalah draf yang perlu Anda setujui.
+
+**Cek ulang**: UI-3, UI-8 (baru), LAYOUT-1 sampai LAYOUT-6 untuk halaman depan (360, 1440, 1920, 2560 px), uji mengetik di peragaan (huruf besar kecil, spasi ganda, kosong), gerak minimal.
+
+**Teruji**: `tsc`, `npm test`, `npm run build`; tangkapan layar nyata (PC 1440 dan 2560, HP 390) dengan huruf sebenarnya.
+
+**Belum teruji**: mengetik langsung di peramban sungguhan (pengujian hanya berupa tampilan awal dan uji logika), keterbacaan pada layar kecil sesungguhnya, dan reaksi pengunjung asli (sebaiknya tunjukkan ke 3 sampai 5 guru dan catat pada detik berapa mereka berhenti membaca).
+
+**Belum dikerjakan**: halaman masuk masih memakai lembar contoh versi lama; gambar Open Graph; Kebijakan Privasi dan Syarat.
+
 ## [0.16.0] – 2026-12-06 – Baris dokumen seragam, pratinjau kertas, keadaan kosong menyeluruh
 **Latar**: lanjutan penilaian halaman kerja inti. Temuan: baris RPM dan modul hanya teks dengan tautan kecil, pratinjau modul berupa kotak putih tanpa kesan dokumen, dan keadaan kosong di Alur, Tangga, RPM, Modul masih dua baris teks.
 

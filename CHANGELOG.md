@@ -3,6 +3,17 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.18.1] – 2026-12-06 – Paket kumulatif tampilan (perbaikan galat `Failed to resolve import ../app/demo`)
+**Latar**: `npm run dev` gagal karena `src/app/demo.ts` tidak ada di komputer pemilik. Berkas itu dikirim di paket 0.17.0, sedangkan paket 0.18.0 (cuplikan, paket, masuk) bergantung padanya. Direproduksi dengan menghapus berkas itu: `tsc` melaporkan "Cannot find module './demo'".
+
+**Penyebab akar**: paket tampilan dikirim bertingkat (0.14.0 sampai 0.18.0) dan masing-masing hanya memuat berkas yang berubah; satu paket yang terlewat memutus yang berikutnya. Dari sisi saya, paket-paket lama juga tidak lagi tersedia untuk diunduh ulang.
+
+**Diperbaiki**: paket kumulatif memuat SEMUA berkas yang berubah sejak paket 0.13.0 (36 berkas: halaman, komponen, logika jejak dan peragaan, gaya, HTML, gambar cuplikan, dan dokumen), semuanya versi terbaru. Tidak ada perubahan perilaku dibanding 0.18.0.
+
+**Dihapus (pastikan di komputer Anda)**: `src/components/ContohLembar.tsx` dan, bila ada, `src/components/` berkas lama yang tidak ada di daftar paket tidak perlu diubah.
+
+**Cek ulang**: DEV-2, DEV-6 (baru). **Teruji**: `tsc`, `npm test` (189 uji), `npm run build` pada salinan lengkap; galat dikonfirmasi lewat penghapusan sementara `demo.ts`. **Belum teruji**: pemasangan di komputer pemilik.
+
 ## [0.18.0] – 2026-12-06 – Cuplikan aplikasi, paket, dan halaman masuk selaras
 **Latar**: pemilik membagikan template Figma "Educate" sebagai referensi. Hasil telaah (ringkas, rincian di `docs/DESAIN.md`): bentuk tampilannya generik dan tidak ditiru; yang diambil hanya daftar bagian yang berguna untuk situs komersial. Pemilik memilih: cuplikan aplikasi, paket Gratis dan Premium, dan halaman masuk yang selaras.
 

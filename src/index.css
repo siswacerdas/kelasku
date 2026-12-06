@@ -10,6 +10,7 @@
   --color-kertas: #fffdf8; /* lembar dokumen (RPM, modul) */
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-tulisan: "Caveat", "Segoe Script", cursive; /* tulisan tangan guru: hanya untuk catatan pendek */
   --font-dokumen: "Literata", Georgia, "Times New Roman", serif; /* isi dokumen: kertas dibedakan dari alat */
 }
 
@@ -50,6 +51,11 @@ body {
    sementara garis tetap sejajar karena tinggi baris sama dengan jarak garis. */
 .garis-buku > p { display: inline; }
 .garis-buku > p + p::before { content: " "; }
+
+/* Stabilo: penanda kuning di belakang kata yang dipakai ulang. `.stabilo-baru` menggoreskannya sekali saat muncul. */
+.stabilo { background-image: linear-gradient(transparent var(--stabilo-mulai, 58%), color-mix(in srgb, var(--color-chalk) 85%, transparent) var(--stabilo-mulai, 58%)); background-repeat: no-repeat; background-size: 100% 100%; }
+.stabilo-baru { animation: stabilo-masuk 0.7s ease-out; }
+@keyframes stabilo-masuk { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
 /* Lembar dokumen: kertas hangat dengan garis tepi tipis dan garis margin biru pena di kiri. */
 .lembar {

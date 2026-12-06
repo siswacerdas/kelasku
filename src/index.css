@@ -7,6 +7,8 @@
   --color-chalk: #e8b730;
   --color-mist: #d9e3de;
   --color-pena: #1f4fa3; /* biru pulpen: tulisan guru sendiri, dan catatan tepi pada lembar contoh */
+  --color-krem: #f6f0df; /* latar hangat halaman penjualan */
+  --color-kapur-muda: #f4e4a6; /* blok kuning lembut halaman penjualan */
   --color-kertas: #fffdf8; /* lembar dokumen (RPM, modul) */
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;

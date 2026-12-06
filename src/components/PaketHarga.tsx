@@ -12,7 +12,7 @@ export default function PaketHarga({ masukTo }: { masukTo: string }) {
       {PAKET.map((p) => {
         const gelap = p.id === "premium";
         return (
-          <article key={p.id} className={`flex flex-col p-6 sm:p-8 ${gelap ? "bg-ink text-paper" : "border-2 border-ink bg-kertas"}`}>
+          <article key={p.id} className={`flex flex-col p-6 sm:p-8 ${gelap ? "bg-ink text-paper" : "border-2 border-ink bg-krem"}`}>
             <h3 className="font-display text-2xl font-extrabold">{p.nama}</h3>
             <p className={`mt-1 ${gelap ? "text-mist" : "text-moss"}`}>{p.ringkas}</p>
             <p className="mt-6 flex items-baseline gap-2">

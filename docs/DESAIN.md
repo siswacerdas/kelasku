@@ -72,3 +72,10 @@ Referensi pemilik: template Figma "Educate" (landing page perangkat lunak sekola
 - **Paket** (`PaketHarga`): Gratis (kertas berbingkai) dan Premium (terbalik, latar ink); data dari `app/paket.ts`. Harga belum ada: tampil "Segera diumumkan". Tanpa tombol bulanan/tahunan sebelum ada harga.
 - **Masuk**: sisi kanan memakai peragaan "ketik sekali" versi ringkas (judul bertanda stabilo, lalu RPM dan modul). Komponen `ContohLembar` dihapus karena tidak dipakai lagi.
 
+## Revisi 0.19.0: halaman depan sebagai halaman penjualan
+Penilaian pemilik: perubahan 0.17.0 hanya menyentuh huruf; warna dan tata letak tetap tidak cukup baik; yang dijual seharusnya kalimat pembujuk dan tangkapan layar, bukan penjelasan rinci; dan perlu bingkai yang gambarnya bisa dipasang kemudian.
+- **Ritme warna** (token baru `krem`, `kapur-muda`): hero ink seperti papan tulis dengan penekanan kuning kapur, lalu krem, kuning lembut, ink, krem, kertas (paket), kuning kapur (ajakan akhir). Warna dipakai sebagai blok berani, bukan latar pucat seragam.
+- **Komposisi**: gambar hero menjorok keluar dari hero ke bagian berikutnya; setiap tangkapan layar punya papan warna ber-offset di belakangnya (kedalaman tanpa bayangan lembut); bingkai ponsel berpasangan dengan tinggi bergeser.
+- **Isi**: tiap bujukan = catatan tangan, judul pendek, satu kalimat, satu gambar. Dibuang dari halaman depan: daftar jejak tujuh langkah, "Sudah tersedia/Menyusul", bagian masalah berkas, dan peragaan ketik sekali (peragaan tetap ada di halaman masuk).
+- **Bingkai gambar** (`FrameGambar`, `app/gambar.ts`): jendela peramban dan bingkai ponsel dengan rasio terkunci; slot kosong menampilkan petunjuk berisi nama berkas dan ukuran. Cara mengganti gambar ada di README.
+

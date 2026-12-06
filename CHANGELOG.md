@@ -3,6 +3,30 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.19.0] – 2026-12-06 – Halaman depan sebagai halaman penjualan, dengan bingkai gambar
+**Latar**: pemilik menilai perubahan 0.17.0 hanya menyentuh huruf, sedangkan warna dan tata letak belum cukup baik; yang seharusnya dijual adalah kalimat pembujuk dan tangkapan layar, bukan penjelasan rinci; dan meminta bingkai agar gambar dapat dipasang kemudian.
+
+**Ide visual**: papan tulis hijau gelap dengan penekanan kuning kapur, lalu blok warna berganti (krem, kuning lembut, ink) dengan tangkapan layar besar berpapan warna ber-offset. Satu bujukan per bagian: catatan tangan, judul pendek, satu kalimat, satu gambar.
+
+**Ditambah**
+- `components/FrameGambar.tsx` (jendela peramban dan bingkai ponsel, rasio terkunci, petunjuk bila kosong atau gagal dimuat), `app/gambar.ts` (enam slot) dan `gambar.test.ts` (3 uji).
+- Enam gambar di `public/gambar/` (`hero`, `terisi`, `langkah`, `cetak`, `hp1`, `hp2`; 44 sampai 71 KB), dari aplikasi sungguhan dengan data contoh, tampilan guru biasa.
+- Token warna `krem` dan `kapur-muda`. README: cara mengganti gambar.
+
+**Diubah**
+- `LandingPage` ditulis ulang sebagai halaman penjualan (hero, empat bujukan bergambar, harga, ajakan akhir). Dibuang dari halaman depan: jejak tujuh langkah, daftar tersedia/menyusul, bagian masalah berkas, dan peragaan ketik sekali (peragaan tetap di halaman masuk). Kalimat "berhari-hari jadi sesore" tidak dipakai karena tidak terbukti.
+- `PaketHarga`: kartu Gratis berlatar krem agar kontras di atas kertas.
+
+**Dihapus**: folder `public/cuplikan/` (diganti `public/gambar/`). **Hapus folder itu di komputer Anda.**
+
+**Cek ulang**: UI-9, UI-10 (baru), LAYOUT-1 sampai LAYOUT-6 untuk halaman depan (360, 1440, 1920, 2560 px), kontras teks kuning di atas ink dan ink di atas kuning, mengganti satu gambar lalu memuat ulang, DEV-6.
+
+**Teruji**: `tsc`, `npm test`, `npm run build` (gambar masuk ke `dist/gambar`); tangkapan layar nyata halaman depan penuh (PC dan HP) dan hero (1440, 2560).
+
+**Belum teruji**: kontras warna dengan alat otomatis, pemasangan gambar baru buatan pemilik, tampilan di perangkat sungguhan.
+
+**Belum dikerjakan**: gambar Open Graph, FAQ, testimoni (menunggu pengguna nyata), Kebijakan Privasi dan Syarat, harga Premium (menunggu keputusan pemilik).
+
 ## [0.18.1] – 2026-12-06 – Paket kumulatif tampilan (perbaikan galat `Failed to resolve import ../app/demo`)
 **Latar**: `npm run dev` gagal karena `src/app/demo.ts` tidak ada di komputer pemilik. Berkas itu dikirim di paket 0.17.0, sedangkan paket 0.18.0 (cuplikan, paket, masuk) bergantung padanya. Direproduksi dengan menghapus berkas itu: `tsc` melaporkan "Cannot find module './demo'".
 

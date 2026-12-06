@@ -52,3 +52,12 @@ AI memakai **Google Gemini** (bukan Anthropic). Prasyarat: paket Firebase Blaze,
 
 ### Model dan biaya
 Bawaan `gemini-3.8-flash` dengan tingkat berpikir `low`: model Flash terbaru dengan harga sama seperti `gemini-3.6-flash` (US$0,75 masukan dan US$3,75 keluaran per 1 juta token sampai 31 Desember 2026; mulai 1 Januari 2027 US$1,50 dan US$7,50), dengan cache otomatis untuk instruksi sistem yang besar. `gemini-3.5-flash-lite` (US$0,30 dan US$2,50) lebih murah tetapi diposisikan untuk tugas sederhana; coba hanya setelah satu RPM dan satu modul contoh dibandingkan lewat `GEMINI_MODEL`. Perkiraan kasar (bukan hasil ukur): satu modul 4 subunit sekitar 6 panggilan, 150 ribu token masukan dan 30 sampai 40 ribu token keluaran, jadi sekitar US$0,2 sampai 0,3 sekarang dan US$0,4 sampai 0,6 mulai 2027. Gunakan angka nyata dari halaman Akses AI (token bulan ini) dan Google AI Studio untuk menetapkan batas paket premium. Pasang *budget alert* di Google Cloud. Kunci tingkat gratis dapat terkena batas laju (429) saat subunit dibuat paralel; fungsi mengulang otomatis sampai 3 kali.
+
+## Mengganti gambar halaman depan
+Halaman depan memakai bingkai gambar tetap (jendela peramban dan bingkai ponsel). Ukuran bingkai terkunci, jadi mengganti gambar tidak menggeser susunan halaman.
+1. Simpan gambar baru di `public/gambar/` dengan **nama yang sama** dengan yang lama (`hero.webp`, `terisi.webp`, `langkah.webp`, `cetak.webp`, `hp1.webp`, `hp2.webp`). Format WebP, PNG, atau JPG; ubah `src` dan `berkas` di `src/app/gambar.ts` bila nama atau format berbeda.
+2. Ukuran: layar 1440 × 860 piksel; HP 780 × 1688 piksel (layar 390 × 844 dengan skala 2). Usahakan di bawah 200 KB per gambar.
+3. Gunakan tangkapan layar dari tampilan guru biasa dan data contoh: tanpa menu admin, tanpa nama atau surel asli, tanpa data siswa sungguhan.
+4. Mengosongkan satu slot: set `src: null` di `src/app/gambar.ts`; bingkai menampilkan petunjuk "Taruh gambar di sini" beserta nama berkasnya. Bingkai juga menampilkan petunjuk yang sama bila berkas gambar gagal dimuat.
+5. Jalankan `npm test`: uji memastikan setiap gambar yang ditunjuk ada di `public/gambar/`.
+

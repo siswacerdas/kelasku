@@ -59,6 +59,18 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Akses AI per akun: ditulis HANYA oleh Cloud Function setAiAccess (admin). Admin membaca semua; akun membaca miliknya sendiri.
+    match /aiAccess/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+
+    // Pemakaian AI (jumlah dan token per hari dan bulan): ditulis hanya oleh fungsi; admin boleh membaca untuk pemantauan.
+    match /aiUsage/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Selain yang diizinkan di atas: tolak semua
     match /{document=**} { allow read, write: if false; }
   }

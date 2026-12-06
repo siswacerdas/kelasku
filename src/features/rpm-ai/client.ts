@@ -14,7 +14,7 @@ export async function generateRpmAi(input: GenInput): Promise<GenResponse> {
 export function explainAiError(e: unknown): string {
   const code = (e as { code?: string })?.code ?? "";
   const msg = (e as { message?: string })?.message ?? "";
-  if (code.includes("permission-denied")) return "Akun Anda bukan admin, atau peran admin belum aktif. Keluar lalu masuk lagi setelah peran dipasang.";
+  if (code.includes("permission-denied") || code.includes("failed-precondition")) return msg || "Akun Anda belum memiliki akses AI. Hubungi admin.";
   if (code.includes("unauthenticated")) return "Sesi berakhir. Masuk kembali.";
   if (code.includes("resource-exhausted")) return msg || "Batas harian tercapai. Coba lagi besok.";
   if (code.includes("invalid-argument")) return msg || "Masukan belum sah.";

@@ -1,5 +1,5 @@
-export type NavItem = { to: string; label: string; end?: boolean; prefix?: string };
-export type NavGroup = { title?: string; items: NavItem[] };
+export type NavItem = { to: string; label: string; end?: boolean; prefix?: string; adminOnly?: boolean };
+export type NavGroup = { title?: string; items: NavItem[]; rantai?: boolean }; // rantai: butir berurutan sebagai langkah kerja (garis jahitan di sidebar)
 
 /** Menu PC (sidebar). Urutannya mengikuti alur kerja guru, bukan daftar fitur teknis. */
 export const navGroups: NavGroup[] = [
@@ -7,6 +7,7 @@ export const navGroups: NavGroup[] = [
   { items: [{ to: "/app/kelas", label: "Kelas & siswa" }] },
   {
     title: "Perencanaan",
+    rantai: true,
     items: [
       { to: "/app/perencanaan/cp", label: "Bank CP" },
       { to: "/app/perencanaan/tujuan", label: "Tujuan pembelajaran" },
@@ -24,7 +25,12 @@ export const navGroups: NavGroup[] = [
     ],
   },
   { items: [{ to: "/app/pengaturan", label: "Pengaturan" }] },
+  { title: "Admin", items: [{ to: "/app/akses-ai", label: "Akses AI", adminOnly: true }] },
 ];
+
+/** Menu yang terlihat: butir adminOnly hanya untuk admin (tampilan saja; penegakan ada di rules dan fungsi). Grup kosong dibuang. */
+export const visibleGroups = (isAdmin: boolean): NavGroup[] =>
+  navGroups.map((g) => ({ ...g, items: g.items.filter((i) => !i.adminOnly || isAdmin) })).filter((g) => g.items.length > 0);
 
 /** Menu HP (bottom bar). Maksimal 5 item; sisanya ada di menu akun. */
 export const mobileTabs: NavItem[] = [

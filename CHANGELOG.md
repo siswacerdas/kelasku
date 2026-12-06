@@ -3,6 +3,85 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.15.0] – 2026-12-06 – Halaman kerja: jejak di kepala halaman dan jejak per TP
+**Latar**: setelah beranda, halaman kerja inti dinilai dengan data contoh lengkap (TP, alur, tangga, RPM, modul). Temuan: tiap halaman berdiri sendiri, tidak ada tanda posisinya dalam rantai, dan baris TP tidak menunjukkan sampai mana sebuah TP sudah dipakai.
+
+**Ide visual**: jejak berjahit yang sama dengan beranda dibawa ke setiap halaman kerja (posisi halaman) dan ke setiap baris TP (perjalanan TP itu ke hilir).
+
+**Ditambah**
+- `components/JejakMini.tsx`: posisi halaman dalam rantai (PC: titik berjahit berlabel; HP: "Langkah N dari 7" dengan tautan sebelumnya dan berikutnya).
+- `components/TpJejak.tsx` dan `jejakTp` di `app/jejak.ts` (2 uji): alur (nomor urutan), tangga, RPM, modul per TP.
+- `PageHeader` menerima prop `jejak`; dipasang di Kelas, Bank CP, Tujuan, Alur, Tangga, RPM, dan Modul.
+
+**Diubah**
+- `features/beranda/useJejakCounts.ts` kini berisi `JejakProvider` (satu set langganan di `AppShell`) dengan `useJejak` dan `useJejakCounts()` tanpa argumen; `DashboardPage` menyesuaikan. Sebelumnya setiap pemakai berlangganan sendiri.
+- `TujuanPage`: baris TP dua kolom di layar lebar (isi dan jejak TP), tombol "Ubah" berbingkai.
+
+**Cek ulang**: UI-1, UI-6 (baru), LAYOUT-1 sampai LAYOUT-6 untuk kepala halaman dan baris TP (360, 1920 px), kinerja langganan (satu set saja), DEV-2.
+
+**Teruji**: `tsc`, `npm test`, `npm run build`; tangkapan layar nyata Tujuan (PC dan HP), RPM, dan Tangga dengan data contoh lengkap.
+
+**Belum dikerjakan**: baris daftar RPM dan modul masih pola lama; pratinjau dokumen belum memakai `.lembar`; keadaan kosong halaman Alur, Tangga, RPM, Modul, dan Bank CP belum memakai `EmptyState`; halaman Tangga belum ditinjau ulang secara visual. **Belum teruji**: perilaku dengan banyak TP (puluhan) dan data Firestore sungguhan.
+
+## [0.14.0] – 2026-12-06 – Tampilan: halaman depan, masuk, beranda, sidebar, dan perangkat desain
+**Latar**: tampilan dinilai terlalu generik dan kurang meyakinkan untuk produk komersial. Audit memakai tangkapan layar nyata (PC 1440, 1920, 2560 dan HP 390, dengan data contoh) sebelum membangun. Temuan dan keputusan arah ada di `docs/DESAIN.md` (Revisi 0.14.0).
+
+**Ide visual halaman** (aturan DESAIN: tiap halaman baru punya satu ide)
+- **Halaman depan `/` (baru)**: pembuka berupa lembar RPM contoh dengan catatan tepi biru pena yang menunjukkan asal tiap bagian; bagian tengah jejak bernomor berjahit; "Sudah tersedia" dan "Menyusul" yang jujur; tanpa harga atau klaim jumlah pengguna.
+- **Masuk**: kolom ink berisi tombol, sisi kanan lembar contoh yang sama (bukan slogan di samping tombol).
+- **Beranda**: jejak berjahit berstatus dari data ruang kerja, dan satu langkah berikutnya yang besar; di HP langkah berikutnya tampil paling atas.
+- **Sidebar**: grup Perencanaan berjahit (urutannya urutan kerja), logo pembatas buku, blok pengguna dengan inisial.
+
+**Ditambah**
+- `src/app/jejak.ts` (murni, 4 uji): `JEJAK_STEPS`, `statusOf`, `ringkasan`, `nextStep`.
+- Komponen: `Logo`, `Jejak`, `EmptyState`, `ContohLembar`; hook `features/beranda/useJejakCounts.ts` (kelas, TP, ATP, tangga, RPM, modul langsung dari data).
+- Token desain: `pena` (biru pulpen), `kertas`, `font-dokumen` (Literata), kelas `.lembar`. `index.html`: judul, deskripsi, Open Graph, `theme-color`, dan huruf Literata.
+- `pages/LandingPage.tsx`; rute `/` di `App.tsx`.
+
+**Diubah**
+- `LoginPage` dirancang ulang; yang sudah masuk dialihkan ke `/app` (sebelumnya `/`, yang kini halaman depan).
+- `DashboardPage` dirancang ulang (tidak lagi blok teks dan daftar alur statis).
+- `AppShell`: sidebar dirapatkan, memakai `Logo`, grup berjahit; bar atas HP memakai `Logo`. `nav.ts`: `NavGroup.rantai`.
+- `KelasPage` dan `TujuanPage`: keadaan kosong memakai `EmptyState` dengan aksi pertama.
+
+**Diperbaiki**
+- Butir "Akses AI" di sidebar terpotong pada tinggi 900 px (dari 0.13.0). Kini seluruh menu muat sampai tinggi 800 px; pada tinggi lebih pendek hanya daftar menu yang bergulir dan blok pengguna tetap terlihat.
+- Keadaan kosong tampil patah-patah di HP karena satu kalimat dipecah ke beberapa baris `<p>`. Aturan CSS `.garis-buku > p` kini membuatnya mengalir; berlaku juga untuk halaman lain yang belum diubah (Alur, Tangga, RPM, Modul, CP).
+
+**Cek ulang**: UI-1 sampai UI-5 (baru), LAYOUT-1 sampai LAYOUT-6 untuk halaman depan, masuk, beranda (360, 1920, 2560 px), ROLE-1 (menu Admin), AI-5 (halaman Akses AI tidak berubah), DEV-2.
+
+**Teruji**: `tsc`, `npm test` (180 uji), `npm run build`; tangkapan layar nyata pada Chromium dengan huruf sebenarnya untuk halaman depan (1440, 390, 2560), masuk (1440, 390), beranda dalam tiga keadaan data (kosong, sebagian, lengkap; 1440, 1920, 390), sidebar pada tinggi 700 dan 900, serta Kelas dan Tujuan kosong. Firebase digantikan data contoh, jadi tampilan terkait data nyata (urutan dokumen, nama panjang) belum teruji.
+
+**Belum dikerjakan**: halaman kerja inti (TP, alur, tangga, RPM, modul) masih berpola lama; jejak belum dipasang di kepala halaman kerja; pratinjau dokumen belum memakai `.lembar`; halaman Kebijakan Privasi dan Syarat (perlu sebelum menjual); gambar Open Graph; halaman depan dirender di peramban (SPA), jadi untuk mesin pencari sebaiknya dipertimbangkan prarender kelak. Teks halaman depan ("dikembangkan oleh seorang wali kelas SD", "saat ini gratis dipakai") adalah draf yang perlu Anda setujui.
+
+**Belum teruji**: tampilan di perangkat sungguhan, kontras warna lewat alat otomatis, dan navigasi keyboard penuh.
+
+## [0.13.0] – 2026-12-04 – Akses AI per akun (kerangka premium) dan pembatasan ke pemilik
+**Latar**: AI hanya boleh dipakai pemilik (arif.azwar79@gmail.com) untuk saat ini; ke depan admin harus dapat menentukan akun mana yang boleh memakai AI (pengguna premium) dengan batas pemakaian. Deploy `generateModul`/`generateRpm` juga gagal di Cloud Build.
+
+**Galat deploy (bukan kode)**: "Could not build the function due to a missing permission on the build service account". Proyek baru memakai akun layanan Compute Engine bawaan untuk Cloud Build, dan akun itu belum punya izin membangun. Perbaikan di Google Cloud IAM, bukan di repo: peran `roles/cloudbuild.builds.builder` untuk akun `NOMOR_PROYEK-compute@developer.gserviceaccount.com` (langkah di README). Kode sudah lolos tahap build lokal dan unggah.
+
+**Ditambah**
+- `src/features/ai-access/policy.ts` (murni, 11 uji): `resolveEntitlement` (pemilik terverifikasi, atau akun dengan akses aktif untuk fitur itu), `checkQuota` (bulanan lalu harian), `periodKeys` (hari kalender WIB), `parseOwnerEmails`, `validateAccessInput`.
+- `functions/src/index.ts`: `requireAiAccess` menggantikan pemeriksaan admin di `generateRpm`/`generateModul`; kuota harian **dan bulanan** per akun dalam satu transaksi (`aiUsage/{uid}_{hari}` dan `aiUsage/{uid}_{bulan}`, dengan hitungan per fitur dan token masukan/keluaran); fungsi baru **`setAiAccess`** (khusus admin; mencari akun lewat surel di Firebase Auth lalu menulis `aiAccess/{uid}`: aktif, fitur, batas harian dan bulanan, catatan).
+- `firestore.rules`: `aiAccess/{uid}` (admin baca semua, akun baca miliknya, tulis ditutup) dan `aiUsage/{id}` (admin baca, tulis ditutup). **Aturan harus dipublikasikan ulang.**
+- `src/pages/AksesAiPage.tsx` + `ai-access/api.ts` (halaman admin, rute `/app/akses-ai`, menu "Admin > Akses AI" hanya untuk admin, juga di menu Akun HP): daftar akses dengan jatah bulan ini, formulir beri/ubah/cabut. Ide visual: buku daftar hadir, satu baris per akun dengan garis isi jatah bulanan.
+- `src/app/nav.ts`: `adminOnly` dan `visibleGroups` (2 uji).
+
+**Diubah**
+- Aturan akses sekarang: hanya pemilik (daftar bawaan di kode, dapat diganti lewat `AI_OWNER_EMAILS` di `functions/.env`; surel harus terverifikasi). Admin lain ditolak sampai diberi akses. Penyusunan tetap mensyaratkan peran admin karena hasil masuk pustaka bersama; akun non-admin yang diberi akses tercatat tetapi menerima pesan "belum dibuka" (**utang yang disengaja**: tujuan simpan ke ruang kerja pribadi untuk premium adalah tahap berikutnya).
+- Batas harian per akun kini memakai hari kalender WIB (sebelumnya UTC), ditambah batas bulanan. Pemilik: 20 per hari, 300 per bulan.
+- `explainAiError`: pesan dari server untuk `permission-denied` dan `failed-precondition` ditampilkan apa adanya (sebelumnya selalu pesan "bukan admin").
+- README: langkah izin Cloud Build, urutan deploy (rules, tiga fungsi), pengaturan pemilik, serta panduan model dan biaya.
+
+**Keputusan model**: tetap `gemini-3.8-flash` dengan tingkat berpikir `low`. Harga sama dengan `gemini-3.6-flash` (US$0,75/3,75 per juta token sampai 31 Des 2026, lalu US$1,50/7,50), jadi tidak ada penghematan dari turun ke 3.6; `gemini-3.5-flash-lite` (US$0,30/2,50) lebih murah tetapi diposisikan untuk tugas sederhana dan belum dibuktikan untuk dokumen panjang berkaidah ketat. Tuas penghematan yang sudah ada: tingkat berpikir rendah, cache otomatis instruksi sistem, dan batas per akun. Untuk pengguna premium, wajib kunci tingkat berbayar (tingkat gratis dapat dipakai Google untuk meningkatkan produk).
+
+**Cek ulang**: AI-1 sampai AI-5, FN-1, FN-2, ROLE-1, DEPLOY-3, LAYOUT-1 sampai LAYOUT-6 untuk halaman Akses AI (360 px dan 1920 px), tab Pustaka RPM dan Modul (panel AI tidak berubah).
+
+**Teruji**: `tsc`, `npm test`, `npm run build`, `npm --prefix functions run build`; kebijakan dan menu lewat uji unit.
+
+**Belum teruji**: transaksi kuota dan `setAiAccess` terhadap Firestore/Auth sungguhan, aturan Firestore baru (tidak ada emulator di lingkungan ini), tampilan halaman di peramban, dan panggilan Gemini. Uji manual setelah deploy: (1) akun lain memanggil fungsi, harus ditolak; (2) beri akses lewat halaman, akun itu tercatat dan menerima pesan "belum dibuka"; (3) batas harian 1 lalu panggil dua kali, yang kedua harus ditolak; (4) halaman Akses AI tidak muncul untuk non-admin.
+
 ## [0.12.3] – 2026-12-04 – AI beralih ke Google Gemini
 **Latar**: pemilik produk memakai kunci API Gemini, bukan Anthropic, untuk proyek ini. Deploy sebelumnya juga meminta `ANTHROPIC_API_KEY`, dan perintah deploy memakai nama fungsi yang bukan milik proyek ini (`analisisKuisLmsAi`, `nilaiTugasLmsAi`: "No function matches the filter").
 

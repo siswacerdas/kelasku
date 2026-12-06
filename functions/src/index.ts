@@ -1,21 +1,24 @@
 /**
- * Cloud Function generateRpm dan generateModul: pembuat RPM dan modul siswa dengan AI, KHUSUS ADMIN.
- * - Hanya akun ber-custom-claim admin yang dapat memanggil (diperiksa di sini, bukan di klien).
+ * Cloud Function generateRpm dan generateModul (pembuat RPM dan modul siswa dengan AI) serta setAiAccess (admin mengatur siapa boleh memakai AI).
+ * - Akses diputuskan di sini, bukan di klien (src/features/ai-access/policy.ts): pemilik, atau akun yang diberi akses oleh admin.
+ *   Untuk saat ini hasil disimpan ke pustaka bersama, jadi penyusunan juga mensyaratkan custom claim admin.
  * - Kunci API Gemini (GEMINI_API_KEY) disimpan sebagai secret fungsi; tidak pernah sampai ke klien.
  * - Hasil disimpan ke rpmLibrary / modulLibrary dengan status "draf"; penerbitan tetap oleh admin.
- * - Dibatasi DAILY_LIMIT pembuatan per admin per hari (dibagi bersama oleh kedua fungsi).
+ * - Dibatasi per akun: batas harian dan bulanan (hari kalender WIB), dibagi bersama oleh kedua fungsi pembuat.
  */
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
+import { checkQuota, parseOwnerEmails, periodKeys, resolveEntitlement, validateAccessInput, type AiFeature } from "../../src/features/ai-access/policy";
 import { makeGeminiCallModel, normalizeThinking, type GeminiLikeClient } from "../../src/features/ai-shared/gemini";
-import { DAILY_LIMIT, DEFAULT_MODEL, PROMPT_VERSION, REGION } from "../../src/features/rpm-ai/config";
+import { DEFAULT_MODEL, PROMPT_VERSION, REGION } from "../../src/features/rpm-ai/config";
 import { buildLibraryPayload, generateRpmCore } from "../../src/features/rpm-ai/generate";
 import { INSTRUKSI } from "../../src/features/rpm-ai/prompt";
-import type { Deps } from "../../src/features/rpm-ai/types";
+import type { Deps, Usage } from "../../src/features/rpm-ai/types";
 import { validateGenInput } from "../../src/features/rpm-ai/validate";
 import { PROMPT_VERSION as MODUL_PROMPT_VERSION } from "../../src/features/modul-ai/config";
 import { buildModulLibraryPayload, generateModulCore } from "../../src/features/modul-ai/generate";
@@ -49,16 +52,8 @@ const SYSTEM_MODUL: Deps["system"] = [
 const makeCallModel = (model: string): Deps["callModel"] =>
   makeGeminiCallModel(new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() }) as unknown as GeminiLikeClient, model, THINKING());
 
-/** Kuota harian per admin (dihitung per percobaan karena biaya sudah timbul). Koleksi aiUsage tertutup bagi klien. */
-async function takeQuota(uid: string) {
-  const day = new Date().toISOString().slice(0, 10);
-  const ref = db.doc(`aiUsage/${uid}_${day}`);
-  await db.runTransaction(async (tx) => {
-    const n = ((await tx.get(ref)).data()?.count as number | undefined) ?? 0;
-    if (n >= DAILY_LIMIT) throw new HttpsError("resource-exhausted", `Batas ${DAILY_LIMIT} pembuatan per hari tercapai. Coba lagi besok.`);
-    tx.set(ref, { uid, day, count: n + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  });
-}
+// Daftar pemilik: bawaan di kode; dapat diganti lewat AI_OWNER_EMAILS (dipisah koma) di functions/.env.
+const OWNER_EMAILS = () => parseOwnerEmails(process.env.AI_OWNER_EMAILS);
 
 /** Pemeriksaan di server (bukan di klien): harus masuk dan ber-claim admin. Mengembalikan uid. */
 function requireAdmin(req: CallableRequest<unknown>): string {
@@ -67,15 +62,55 @@ function requireAdmin(req: CallableRequest<unknown>): string {
   return req.auth.uid;
 }
 
+/** Memutuskan boleh atau tidaknya pemanggil memakai fitur AI tertentu, beserta batasnya. Aturan ada di ai-access/policy.ts. */
+async function requireAiAccess(req: CallableRequest<unknown>, feature: AiFeature) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Masuk terlebih dahulu.");
+  const { uid, token } = req.auth;
+  const snap = await db.doc(`aiAccess/${uid}`).get();
+  const d = resolveEntitlement({ email: token.email, emailVerified: token.email_verified === true, admin: token.admin === true, ownerEmails: OWNER_EMAILS(), access: snap.exists ? snap.data() : null, feature });
+  if (!d.ok) {
+    logger.warn("akses AI ditolak", { uid, feature, code: d.code });
+    throw new HttpsError(d.code, d.message);
+  }
+  return { uid, dailyLimit: d.dailyLimit, monthlyLimit: d.monthlyLimit };
+}
+
+/** Kuota per akun, harian dan bulanan (dihitung per percobaan karena biaya sudah timbul). aiUsage tertutup bagi klien. */
+async function takeQuota(a: { uid: string; dailyLimit: number; monthlyLimit: number }, feature: AiFeature): Promise<string> {
+  const { day, month } = periodKeys(new Date());
+  const dRef = db.doc(`aiUsage/${a.uid}_${day}`);
+  const mRef = db.doc(`aiUsage/${a.uid}_${month}`);
+  await db.runTransaction(async (tx) => {
+    const [d, m] = await Promise.all([tx.get(dRef), tx.get(mRef)]);
+    const nd = (d.data()?.count as number | undefined) ?? 0;
+    const nm = (m.data()?.count as number | undefined) ?? 0;
+    const msg = checkQuota(nd, nm, a.dailyLimit, a.monthlyLimit);
+    if (msg) throw new HttpsError("resource-exhausted", msg);
+    tx.set(dRef, { uid: a.uid, kind: "day", period: day, count: nd + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    tx.set(mRef, { uid: a.uid, kind: "month", period: month, count: nm + 1, [`n_${feature}`]: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  });
+  return month;
+}
+
+/** Mencatat token ke dokumen bulanan untuk pemantauan biaya. Kegagalan pencatatan tidak boleh menggagalkan hasil yang sudah jadi. */
+async function recordUsage(uid: string, month: string, usage: Usage) {
+  try {
+    await db.doc(`aiUsage/${uid}_${month}`).set({ tokensIn: FieldValue.increment(usage.input + usage.cacheRead), tokensOut: FieldValue.increment(usage.output) }, { merge: true });
+  } catch (e) {
+    logger.warn("pencatatan token gagal", { uid, error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
 export const generateRpm = onCall(
   { region: REGION, secrets: [GEMINI_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
   async (req) => {
-    const uid = requireAdmin(req);
+    const access = await requireAiAccess(req, "rpm");
+    const uid = access.uid;
 
     let input;
     try { input = validateGenInput(req.data); } catch (e) { throw new HttpsError("invalid-argument", e instanceof Error ? e.message : "Masukan tidak sah."); }
 
-    await takeQuota(uid);
+    const month = await takeQuota(access, "rpm");
     const model = MODEL();
     let res;
     try {
@@ -85,6 +120,7 @@ export const generateRpm = onCall(
       throw new HttpsError("internal", `Penyusunan gagal: ${e instanceof Error ? e.message : "kesalahan tak dikenal"}`);
     }
 
+    await recordUsage(uid, month, res.usage);
     const judul = `${input.meta.mapelNama} kelas ${input.meta.grade}: ${input.meta.topik} (pertemuan ${input.meta.pertemuanKe}/${input.meta.dariPertemuan})`;
     const payload = buildLibraryPayload(res, { judul, uid, model, promptVersion: PROMPT_VERSION });
     const ref = await db.collection("rpmLibrary").add({ ...payload, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
@@ -96,12 +132,13 @@ export const generateRpm = onCall(
 export const generateModul = onCall(
   { region: REGION, secrets: [GEMINI_API_KEY], timeoutSeconds: 540, memory: "1GiB", maxInstances: 3 },
   async (req) => {
-    const uid = requireAdmin(req);
+    const access = await requireAiAccess(req, "modul");
+    const uid = access.uid;
 
     let input;
     try { input = validateModulGenInput(req.data); } catch (e) { throw new HttpsError("invalid-argument", e instanceof Error ? e.message : "Masukan tidak sah."); }
 
-    await takeQuota(uid);
+    const month = await takeQuota(access, "modul");
     const model = MODEL();
     let res;
     try {
@@ -111,10 +148,45 @@ export const generateModul = onCall(
       throw new HttpsError("internal", `Penyusunan gagal: ${e instanceof Error ? e.message : "kesalahan tak dikenal"}`);
     }
 
+    await recordUsage(uid, month, res.usage);
     const built = buildModulLibraryPayload(res, { uid, model, promptVersion: MODUL_PROMPT_VERSION });
     const judul = built.judul.trim() || `${input.meta.mapelNama} kelas ${input.meta.grade}: ${input.tp.konten}`.slice(0, 200);
     const ref = await db.collection("modulLibrary").add({ ...built, judul, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     logger.info("generateModul selesai", { uid, id: ref.id, usage: res.usage, remaining: built.ai.remaining });
     return { id: ref.id, judul, remaining: built.ai.remaining, repaired: res.repaired, usage: res.usage };
+  },
+);
+
+/** Admin memberi, mengubah, atau mencabut akses AI sebuah akun (dicari lewat surel Google yang pernah masuk). Klien tidak dapat menulis aiAccess. */
+export const setAiAccess = onCall(
+  { region: REGION, timeoutSeconds: 60, memory: "256MiB", maxInstances: 2 },
+  async (req) => {
+    const adminUid = requireAdmin(req);
+
+    let input;
+    try { input = validateAccessInput(req.data, OWNER_EMAILS()); } catch (e) { throw new HttpsError("invalid-argument", e instanceof Error ? e.message : "Masukan tidak sah."); }
+
+    let user;
+    try {
+      user = await getAuth().getUserByEmail(input.email);
+    } catch (e) {
+      if ((e as { code?: string })?.code === "auth/user-not-found") throw new HttpsError("not-found", "Belum ada pengguna dengan surel itu. Minta ia masuk ke Kelasku sekali dengan Google, lalu ulangi.");
+      logger.error("setAiAccess: pencarian pengguna gagal", { adminUid, error: e instanceof Error ? e.message : String(e) });
+      throw new HttpsError("internal", `Pencarian pengguna gagal: ${e instanceof Error ? e.message : "kesalahan tak dikenal"}`);
+    }
+
+    const ref = db.doc(`aiAccess/${user.uid}`);
+    if (input.hapus) {
+      await ref.delete();
+      logger.info("setAiAccess: dicabut", { adminUid, uid: user.uid });
+      return { uid: user.uid, email: input.email, hapus: true };
+    }
+    const exists = (await ref.get()).exists;
+    await ref.set({
+      email: (user.email ?? input.email).toLowerCase(), nama: user.displayName ?? "", enabled: input.enabled, dailyLimit: input.dailyLimit, monthlyLimit: input.monthlyLimit,
+      fitur: input.fitur, catatan: input.catatan, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp(), ...(exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
+    }, { merge: true });
+    logger.info("setAiAccess: disimpan", { adminUid, uid: user.uid, enabled: input.enabled, fitur: input.fitur });
+    return { uid: user.uid, email: input.email, hapus: false };
   },
 );

@@ -1,6 +1,8 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
-import { isActive, mobileTabs, navGroups } from "../app/nav";
+import { isActive, mobileTabs, visibleGroups } from "../app/nav";
+import { JejakProvider } from "../features/beranda/useJejakCounts";
+import Logo from "./Logo";
 
 /**
  * Kerangka semua halaman /app/*.
@@ -8,30 +10,30 @@ import { isActive, mobileTabs, navGroups } from "../app/nav";
  * - HP (< lg): bar atas + menu bawah; area isi diberi ruang agar tidak tertutup menu bawah.
  */
 export default function AppShell() {
-  const { user, error, logout } = useAuth();
+  const { user, error, logout, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const nama = user?.displayName ?? user?.email ?? "";
 
   return (
     <div className="min-h-dvh print:block lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[18rem_minmax(0,1fr)]">
-      {/* Sidebar PC */}
-      <aside className="sticky top-0 hidden h-dvh flex-col self-start bg-ink px-5 py-8 text-paper print:hidden lg:flex">
-        <Link to="/app" className="font-display text-2xl font-extrabold text-chalk">
-          Kelasku
-        </Link>
-        <nav aria-label="Menu utama" className="mt-10 flex-1 space-y-6 overflow-y-auto">
-          {navGroups.map((g, gi) => (
+      {/* Sidebar PC. Rapat agar seluruh menu (termasuk Admin) muat di tinggi 700px; bila tetap kurang, hanya daftar menu yang bergulir. */}
+      <aside className="sticky top-0 hidden h-dvh flex-col self-start bg-ink px-5 py-6 text-paper print:hidden lg:flex">
+        <Link to="/app" aria-label="Kelasku, ke beranda" className="text-2xl"><Logo /></Link>
+        <nav aria-label="Menu utama" className="mt-6 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [scrollbar-width:thin]">
+          {visibleGroups(isAdmin).map((g, gi) => (
             <div key={gi}>
-              {g.title && <p className="mb-2 px-3 text-sm text-mist/70">{g.title}</p>}
-              <ul className="space-y-1">
+              {g.title && <p className="mb-1 px-3 text-sm text-mist/70">{g.title}</p>}
+              {/* Grup berurutan (rantai) diberi garis jahitan: urutannya memang urutan kerja. */}
+              <ul className={g.rantai ? "ml-[1.15rem] space-y-0.5 border-l-2 border-dashed border-white/25" : "space-y-0.5"}>
                 {g.items.map((item) => {
                   const active = isActive(pathname, item);
                   return (
-                    <li key={item.to}>
+                    <li key={item.to} className="relative">
+                      {g.rantai && <span aria-hidden="true" className={`absolute -left-[0.4rem] top-1/2 h-[0.65rem] w-[0.65rem] -translate-y-1/2 rounded-full border-2 ${active ? "border-chalk bg-chalk" : "border-white/40 bg-ink"}`} />}
                       <Link
                         to={item.to}
                         aria-current={active ? "page" : undefined}
-                        className={`block rounded-md border-l-4 px-3 py-2 transition-colors ${
+                        className={`block rounded-md border-l-4 py-1.5 transition-colors ${g.rantai ? "ml-2.5 pl-2 pr-1.5 text-[0.95rem]" : "px-3"} ${
                           active ? "border-chalk bg-white/10 font-semibold" : "border-transparent text-mist hover:bg-white/5"
                         }`}
                       >
@@ -44,20 +46,19 @@ export default function AppShell() {
             </div>
           ))}
         </nav>
-        <div className="border-t border-white/15 pt-4 text-sm">
-          <p className="truncate text-mist">{nama}</p>
-          <button onClick={logout} className="mt-2 font-medium text-chalk hover:underline">
-            Keluar
-          </button>
+        <div className="mt-3 flex items-center gap-3 border-t border-white/15 pt-4 text-sm">
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-chalk font-display font-extrabold text-ink">{(nama[0] ?? "?").toUpperCase()}</span>
+          <div className="min-w-0">
+            <p className="truncate text-mist">{nama}</p>
+            <button onClick={logout} className="font-medium text-chalk hover:underline">Keluar</button>
+          </div>
         </div>
       </aside>
 
       <div className="min-w-0">
         {/* Bar atas HP */}
         <header className="flex items-center justify-between bg-ink px-4 py-3 text-paper print:hidden lg:hidden">
-          <Link to="/app" className="font-display text-xl font-extrabold text-chalk">
-            Kelasku
-          </Link>
+          <Link to="/app" aria-label="Kelasku, ke beranda" className="text-xl"><Logo /></Link>
           {/* key={pathname}: menu menutup sendiri saat pindah halaman */}
           <details key={pathname} className="relative">
             <summary className="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm font-medium hover:bg-white/10">
@@ -67,6 +68,7 @@ export default function AppShell() {
               <p className="truncate px-3 py-2 text-sm text-moss">{nama}</p>
               <Link to="/app/dokumen" className="block rounded px-3 py-2 hover:bg-mist">Dokumen</Link>
               <Link to="/app/pengaturan" className="block rounded px-3 py-2 hover:bg-mist">Pengaturan</Link>
+              {isAdmin && <Link to="/app/akses-ai" className="block rounded px-3 py-2 hover:bg-mist">Akses AI</Link>}
               <button onClick={logout} className="block w-full rounded px-3 py-2 text-left font-medium hover:bg-mist">
                 Keluar
               </button>
@@ -81,7 +83,7 @@ export default function AppShell() {
                 {error}
               </p>
             )}
-            <Outlet />
+            <JejakProvider ws={user?.uid ?? ""}><Outlet /></JejakProvider>
           </div>
         </main>
       </div>

@@ -46,7 +46,7 @@ export default function TanggaPage() {
 
   return (
     <>
-      <PageHeader title="Tangga pertemuan" description="Menurunkan satu TP menjadi rangkaian pertemuan untuk satu kelas. Profil kelas menentukan jenis tangga yang cocok." />
+      <PageHeader jejak="tangga" title="Tangga pertemuan" description="Menurunkan satu TP menjadi rangkaian pertemuan untuk satu kelas. Profil kelas menentukan jenis tangga yang cocok." />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
       {classes === null || tps === null || scaffolds === null ? (

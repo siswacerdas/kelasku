@@ -6,8 +6,11 @@
   --color-moss: #3d6b5f;
   --color-chalk: #e8b730;
   --color-mist: #d9e3de;
+  --color-pena: #1f4fa3; /* biru pulpen: tulisan guru sendiri, dan catatan tepi pada lembar contoh */
+  --color-kertas: #fffdf8; /* lembar dokumen (RPM, modul) */
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-dokumen: "Literata", Georgia, "Times New Roman", serif; /* isi dokumen: kertas dibedakan dari alat */
 }
 
 /*
@@ -41,6 +44,18 @@ body {
     var(--color-mist) calc(2.25rem - 1px),
     var(--color-mist) 2.25rem
   );
+}
+
+/* Kalimat pada .garis-buku yang dipecah menjadi beberapa <p> mengalir sebagai satu paragraf (tidak patah di HP),
+   sementara garis tetap sejajar karena tinggi baris sama dengan jarak garis. */
+.garis-buku > p { display: inline; }
+.garis-buku > p + p::before { content: " "; }
+
+/* Lembar dokumen: kertas hangat dengan garis tepi tipis dan garis margin biru pena di kiri. */
+.lembar {
+  background-color: var(--color-kertas);
+  border: 1px solid var(--color-mist);
+  background-image: linear-gradient(to right, transparent 2.1rem, color-mix(in srgb, var(--color-pena) 28%, transparent) 2.1rem, color-mix(in srgb, var(--color-pena) 28%, transparent) calc(2.1rem + 1px), transparent calc(2.1rem + 1px));
 }
 
 @media (prefers-reduced-motion: reduce) {

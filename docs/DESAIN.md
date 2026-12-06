@@ -24,3 +24,29 @@ Bukan dasbor SaaS. Rujukannya adalah buku induk dan buku tulis: kepala halaman b
 - **HP**: satu kolom, aksi utama di dasar layar atau di bawah judul, tabel lebar dibungkus `overflow-x-auto` di dalam wadahnya sendiri, ruang bawah `pb-28` karena menu bawah.
 - **Tabel input nilai** (halaman paling padat): di PC tabel penuh dengan kepala tetap; di HP berubah menjadi daftar per siswa.
 - **Halaman padat dengan rel samping** (mis. papan alur + telaah + rekap): kolom utama tetap penuh sampai `min-[110rem]` (1760 px), baru rel samping (28rem) muncul di kanan; di bawah itu rel berada di bawah papan. Jangan memakai `2xl` untuk memisahkan rel pada halaman yang memiliki dua kolom isi, karena kolom menyempit di 1536 px.
+
+## Revisi 0.14.0: perangkat desain, halaman depan, masuk, beranda, sidebar
+Penilaian awal (dengan tangkapan layar nyata): identitas "buku kerja guru" hanya hidup di garis tebal dan penanda kuning; semua halaman berkerangka sama; keadaan kosong berupa dua baris teks; tidak ada halaman depan; kekuatan produk ("isi sekali") hanya tertulis, tidak terlihat.
+
+**Satu hal yang diingat: jejak.** Rantai dokumen (kelas, CP, TP, ATP, tangga, RPM dan modul) digambar sebagai garis jahitan putus-putus dengan penanda status. Muncul di beranda (melintang di PC, tegak di HP), di halaman depan (bernomor, karena urutannya nyata), dan di sidebar (grup Perencanaan). Jahitan = urutan; jangan dipakai sebagai hiasan.
+
+**Warna punya makna** (token di `index.css`): kuning kapur = aksi utama dan penanda aktif; biru pena (`pena`, #1F4FA3) = tulisan guru dan catatan tepi pada lembar contoh; hijau lumut = acuan; ink = teks dan status siap.
+
+**Kertas dan alat dibedakan.** Dokumen (lembar contoh, kelak pratinjau RPM dan modul) memakai `.lembar` (kertas hangat `kertas`, garis margin biru pena) dan huruf Literata (`font-dokumen`); alat memakai Public Sans dan Bricolage Grotesque seperti sebelumnya.
+
+**Komponen**: `Logo` (pembatas buku berjahit), `Jejak`, `EmptyState` (teks yang mengalir wajar, aksi pertama, dan bayangan samar bentuk hasil; disembunyikan di HP), `ContohLembar` (lembar RPM contoh dengan catatan tepi "dari Tujuan", "dari Tangga pertemuan"; catatan di margin kanan pada layar lebar, baris kecil di HP).
+
+**Halaman**
+- Halaman depan `/`: pembuka berupa lembar contoh (bukan slogan dan tiga kartu fitur); bagian tengah jejak bernomor; daftar "Sudah tersedia" dan "Menyusul" yang jujur; tanpa klaim jumlah pengguna atau harga.
+- Masuk `/login`: kolom ink berisi tombol, sisi kanan lembar contoh.
+- Beranda: jejak berstatus dari data, satu langkah berikutnya yang besar (di HP tampil paling atas), dan "Menyusul". Tidak ada angka ringkasan hiasan.
+- Sidebar: grup Perencanaan berjahit, blok pengguna dengan inisial, dirapatkan agar seluruh menu muat pada tinggi 800 px.
+
+**Belum**: halaman kerja inti (TP, alur, tangga, RPM, modul) masih berpola lama selain keadaan kosong di Kelas dan Tujuan; jejak belum dipasang di kepala halaman kerja (`current` sudah didukung); pratinjau dokumen belum memakai `.lembar`.
+
+## Revisi 0.15.0: jejak di halaman kerja
+- **Jejak mini** (`JejakMini`, lewat prop `jejak` pada `PageHeader`): di bawah judul setiap halaman kerja, deretan titik berjahit bertanda halaman yang sedang dibuka; di HP berupa satu baris "langkah N dari 7" dengan tautan sebelumnya dan berikutnya.
+- **Jejak per TP** (`TpJejak`) pada daftar Tujuan: tiap TP menunjukkan sampai mana ia dipakai (alur dengan nomor urutan, tangga, RPM, modul); titik penuh = sudah ada, putus-putus = belum. Butir menaut ke halamannya.
+- Tombol "Ubah" pada baris TP berupa tombol berbingkai; "Hapus" tetap teks, karena berbahaya dan tidak perlu menonjol.
+- **Belum**: baris daftar RPM dan modul masih pola lama (teks dan tautan); pratinjau dokumen belum memakai `.lembar`; halaman Alur dan Tangga belum diberi keadaan kosong atau pengelompokan baru.
+

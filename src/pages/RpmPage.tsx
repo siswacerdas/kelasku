@@ -111,7 +111,7 @@ export default function RpmPage() {
 
   return (
     <>
-      <PageHeader title="Rencana pembelajaran mendalam (RPM)" description="Satu RPM untuk satu pertemuan. Gunakan RPM dari pustaka, ketik sendiri, atau unggah dari template Excel." />
+      <PageHeader jejak="rpm" title="Rencana pembelajaran mendalam (RPM)" description="Satu RPM untuk satu pertemuan. Gunakan RPM dari pustaka, ketik sendiri, atau unggah dari template Excel." />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {info && <p role="status" className="mt-6 rounded-lg border border-mist bg-white px-4 py-3">{info}</p>}
 

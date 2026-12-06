@@ -1,41 +1,41 @@
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
+import ContohLembar from "../components/ContohLembar";
+import Logo from "../components/Logo";
 
+/**
+ * Halaman masuk. Ide visual: bukan slogan di samping tombol, melainkan lembar RPM contoh yang terpotong di tepi layar,
+ * dengan catatan tepi biru pena yang menunjukkan dari langkah mana tiap bagian diisi.
+ */
 export default function LoginPage() {
   const { user, loading, error, signInWithGoogle } = useAuth();
 
-  if (!loading && user) return <Navigate to="/" replace />;
+  if (!loading && user) return <Navigate to="/app" replace />;
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-[1.2fr_1fr]">
-      <section className="flex flex-col justify-center bg-ink px-8 py-16 text-paper sm:px-16">
-        <p className="font-display text-xl font-semibold text-chalk">Kelasku</p>
-        <h1 className="mt-6 max-w-xl font-display text-4xl font-extrabold leading-tight sm:text-6xl">
-          Isi sekali, perangkat ajar tersusun sendiri.
-        </h1>
-        <p className="mt-6 max-w-md text-lg leading-relaxed text-mist">
-          Rencana pembelajaran, modul ajar, asesmen, dan rekap nilai saling tersambung,
-          jadi Anda tidak mengetik hal yang sama berulang kali.
-        </p>
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(24rem,32rem)_minmax(0,1fr)]">
+      <section className="flex flex-col bg-ink px-8 py-8 text-paper sm:px-14 lg:py-10">
+        <Link to="/" aria-label="Kelasku, ke halaman depan" className="text-2xl"><Logo /></Link>
+        <div className="my-auto py-14">
+          <h1 className="max-w-[16ch] font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">Masuk ke ruang kerja Anda.</h1>
+          <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-mist">Gunakan akun Google yang biasa Anda pakai mengajar. Kelas, tujuan, dan dokumen Anda tersimpan di ruang kerja pribadi.</p>
+          <button
+            onClick={signInWithGoogle}
+            disabled={loading}
+            className="mt-9 w-full max-w-sm rounded-lg bg-chalk px-5 py-3.5 font-semibold text-ink transition hover:brightness-95 disabled:opacity-60"
+          >
+            Masuk dengan Google
+          </button>
+          {error && (
+            <p role="alert" className="mt-4 max-w-sm rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          )}
+          <p className="mt-6 text-sm text-mist/80">Belum punya akun? Masuk saja: ruang kerja dibuat otomatis pada kali pertama.</p>
+        </div>
       </section>
 
-      <section className="flex flex-col justify-center px-8 py-16 sm:px-16">
-        <h2 className="font-display text-2xl font-semibold">Masuk ke ruang kerja Anda</h2>
-        <p className="mt-2 text-moss">Gunakan akun Google yang biasa Anda pakai mengajar.</p>
-
-        <button
-          onClick={signInWithGoogle}
-          disabled={loading}
-          className="mt-8 w-full max-w-sm rounded-lg bg-chalk px-5 py-3 font-semibold text-ink transition hover:brightness-95 disabled:opacity-60"
-        >
-          Masuk dengan Google
-        </button>
-
-        {error && (
-          <p role="alert" className="mt-4 max-w-sm rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {error}
-          </p>
-        )}
+      <section aria-label="Contoh hasil" className="hidden overflow-hidden bg-paper px-10 py-14 lg:flex lg:flex-col lg:justify-center xl:px-16">
+        <p className="max-w-[48ch] font-display text-2xl font-semibold leading-snug">Isian Anda di tiap langkah muncul lagi di dokumen berikutnya.</p>
+        <div className="mt-8 max-h-[44rem] overflow-hidden"><ContohLembar /></div>
       </section>
     </main>
   );

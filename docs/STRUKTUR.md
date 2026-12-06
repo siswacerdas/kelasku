@@ -113,6 +113,16 @@ Template modul               lembar Isi (kode), Dimensi, Subunit (nomor), Isi Su
 ```
 Kuota `aiUsage/{uid}_{tanggal}` dibagi bersama RPM dan modul.
 
+## Revisi 0.13.0: akses AI per akun
+```
+ai-access/policy.ts          resolveEntitlement, checkQuota, periodKeys (WIB), validateAccessInput (murni, teruji)
+functions/requireAiAccess    pemilik terverifikasi atau aiAccess/{uid} aktif untuk fitur; kuota harian+bulanan dalam satu transaksi
+functions/setAiAccess        admin memberi/mengubah/mencabut akses lewat surel (Auth -> uid)
+aiAccess/{uid}               { email, nama, enabled, dailyLimit, monthlyLimit, fitur[], catatan }  (tulis hanya fungsi)
+aiUsage/{uid}_{hari|bulan}   { kind, period, count, n_rpm, n_modul, tokensIn, tokensOut }       (tulis hanya fungsi; admin baca)
+/app/akses-ai                halaman admin (menu Admin > Akses AI; hanya tampilan, penegakan di rules dan fungsi)
+```
+
 ## Revisi 0.12.0: modul diselaraskan dengan modul acuan
 ```
 Subunit.aktivitas   Aktivitas[] { kode, jenis, judul, durasi(menit), tujuan, langkah[], tugas, interaktif, padananCetak }   (dokumen lama: objek tunggal, dimigrasi)

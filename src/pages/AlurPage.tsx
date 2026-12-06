@@ -44,7 +44,7 @@ export default function AlurPage() {
 
   return (
     <>
-      <PageHeader title="Alur tujuan pembelajaran" description="Menata relasi antar-TP dalam satu fase: urutan, prasyarat, dan pengulangan lintas kelas. Disusun setelah TP-TP dirumuskan." />
+      <PageHeader jejak="atp" title="Alur tujuan pembelajaran" description="Menata relasi antar-TP dalam satu fase: urutan, prasyarat, dan pengulangan lintas kelas. Disusun setelah TP-TP dirumuskan." />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
       <div className="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">

@@ -52,7 +52,7 @@ export default function CpPage() {
 
   return (
     <>
-      <PageHeader title="Bank CP" description="Capaian pembelajaran per mata pelajaran, fase demi fase, supaya perkembangannya terbaca berdampingan." />
+      <PageHeader jejak="cp" title="Bank CP" description="Capaian pembelajaran per mata pelajaran, fase demi fase, supaya perkembangannya terbaca berdampingan." />
       {failed && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">Data CP tidak dapat dimuat. Muat ulang halaman.</p>}
       {!data && !failed && <p className="mt-10 text-moss">Memuat data CP…</p>}
 

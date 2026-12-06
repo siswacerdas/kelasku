@@ -80,7 +80,7 @@ export default function ModulPage() {
   const tabBtn = (t: "mine" | "library", label: string) => <button onClick={() => setTab(t)} aria-pressed={tab === t} className={`border-b-4 px-4 py-2 ${tab === t ? "border-chalk font-semibold" : "border-transparent text-moss"}`}>{label}</button>;
   return (
     <>
-      <PageHeader title="Modul siswa" description="Modul ajar mandiri: teks yang dibaca dan dikerjakan langsung oleh siswa, tersusun dari tangga scaffolding. Gunakan modul dari pustaka atau susun sendiri, lalu cetak." />
+      <PageHeader jejak="modul" title="Modul siswa" description="Modul ajar mandiri: teks yang dibaca dan dikerjakan langsung oleh siswa, tersusun dari tangga scaffolding. Gunakan modul dari pustaka atau susun sendiri, lalu cetak." />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {info && <p role="status" className="mt-6 rounded-lg border border-mist bg-white px-4 py-3">{info}</p>}
       <div className="mt-8 flex flex-wrap gap-1 border-b border-mist">{tabBtn("mine", "Modul saya")}{tabBtn("library", isAdmin ? "Pustaka (admin)" : "Pustaka modul")}</div>

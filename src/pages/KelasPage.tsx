@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
 import { deleteClass, subscribeClasses, subscribeStudents } from "../features/kelas/api";
 import type { ClassDoc, StudentDoc } from "../features/kelas/types";
 import ClassForm from "../features/kelas/ClassForm";
@@ -47,7 +48,7 @@ export default function KelasPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader jejak="kelas"
         title="Kelas & siswa"
         description="Data induk yang dipakai semua dokumen. Isi sekali di sini."
         actions={<button onClick={() => setForm("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</button>}
@@ -68,10 +69,9 @@ export default function KelasPage() {
       {classes === null ? (
         <p className="mt-10 text-moss">Memuat kelas…</p>
       ) : classes.length === 0 ? (
-        <div className="garis-buku mt-10 max-w-xl pb-3">
-          <p>Belum ada kelas. Tambahkan kelas pertama Anda,</p>
-          <p>lalu isi daftar siswanya.</p>
-        </div>
+        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<button onClick={() => setForm("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</button>}>
+          Tambahkan kelas pertama Anda, lalu isi daftar siswanya. Daftar siswa dapat diimpor dari Excel, dan semua dokumen berikutnya memakai data ini.
+        </EmptyState>
       ) : (
         <div className="mt-8 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-10">
           {/* HP/tablet: tab mendatar di dalam wadah gulirnya sendiri. PC lebar: daftar tegak. */}

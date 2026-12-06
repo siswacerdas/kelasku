@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import TpJejak from "../components/TpJejak";
+import { jejakTp } from "../app/jejak";
+import { useJejak } from "../features/beranda/useJejakCounts";
 import { loadCp, type CpData } from "../features/cp/data";
 import { deleteTp, subscribeTp } from "../features/tp/api";
 import TpEditor from "../features/tp/TpEditor";
@@ -11,6 +15,7 @@ const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-
 export default function TujuanPage() {
   const { user } = useAuth();
   const ws = user?.uid ?? "";
+  const jejak = useJejak();
   const [cp, setCp] = useState<CpData | null>(null);
   const [list, setList] = useState<TpDoc[] | null>(null);
   const [mapelId, setMapelId] = useState("");
@@ -36,7 +41,7 @@ export default function TujuanPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader jejak="tp"
         title="Tujuan pembelajaran"
         description="TP lahir dari bedah CP: rumusan kompetensi, tahapan proses, dan cara asesmen. Telaah mutu menemani setiap langkah."
         actions={<button onClick={() => setEditing("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah TP</button>}
@@ -59,17 +64,16 @@ export default function TujuanPage() {
           {list === null ? (
             <p className="mt-10 text-moss">Memuat TP…</p>
           ) : shown.length === 0 ? (
-            <div className="garis-buku mt-10 max-w-xl pb-3">
-              <p>{list.length === 0 ? "Belum ada TP. Mulailah dari satu TP," : "Tidak ada TP untuk pilihan ini."}</p>
-              <p>{list.length === 0 ? "lengkap dengan tahapan proses dan asesmen." : "Ubah pilihan di atas atau tambah TP baru."}</p>
-            </div>
+            <EmptyState judul={list.length === 0 ? "Belum ada tujuan pembelajaran" : "Tidak ada TP untuk pilihan ini"} bayangan="lembar" aksi={<button onClick={() => setEditing("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah TP</button>}>
+              {list.length === 0 ? "Mulailah dari satu TP, lengkap dengan tahapan proses dan cara asesmennya. Alur, tangga, RPM, dan modul akan mengambil dari sini." : "Ubah pilihan kelas atau mata pelajaran di atas, atau tambah TP baru."}
+            </EmptyState>
           ) : (
             <ol className="mt-6">
               {shown.map((t) => {
                 const issues = lintTp(t, { mapelFase: cp?.mapel.find((m) => m.id === t.mapelId)?.fase });
                 const { error: e, warn: w } = countLevels(issues);
                 return (
-                  <li key={t.id} className="border-b border-mist py-5">
+                  <li key={t.id} className="grid gap-3 border-b border-mist py-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-8"><div>
                     <p className="text-sm font-medium text-moss">
                       {mapelName(t.mapelId)}, kelas {t.grade}{t.semester ? `, semester ${t.semester}` : ""}, {t.cpElemen || "TP mandiri"}
                     </p>
@@ -79,7 +83,7 @@ export default function TujuanPage() {
                       <span>{t.jp} JP, {t.tahapan.length} langkah</span>
                       <span className="text-moss">{e === 0 && w === 0 ? "Lolos telaah mutu" : `${e} perlu diperbaiki, ${w} saran`}</span>
                       <span className="flex gap-4">
-                        <button onClick={() => setEditing(t)} className="underline">Ubah</button>
+                        <button onClick={() => setEditing(t)} className="rounded-md border-2 border-ink px-3 py-0.5 font-medium hover:bg-mist">Ubah</button>
                         {confirming === t.id ? (
                           <><button onClick={() => remove(t.id)} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>
                         ) : (
@@ -87,6 +91,8 @@ export default function TujuanPage() {
                         )}
                       </span>
                     </p>
+                    </div>
+                    <TpJejak items={jejakTp({ urutan: t.atp?.urutan, tangga: jejak?.scaffolds.filter((x) => x.tpId === t.id).length ?? 0, rpm: jejak?.rpm.filter((x) => x.tpId === t.id).length ?? 0, modul: jejak?.modul.filter((x) => x.tpId === t.id).length ?? 0 })} />
                   </li>
                 );
               })}

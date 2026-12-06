@@ -12,12 +12,20 @@ import TanggaPage from "./pages/TanggaPage";
 import RpmPage from "./pages/RpmPage";
 import ModulPage from "./pages/ModulPage";
 import PengaturanPage from "./pages/PengaturanPage";
+import AksesAiPage from "./pages/AksesAiPage";
+import LandingPage from "./pages/LandingPage";
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
   const { user, loading } = useAuth();
   if (loading) return <p className="p-10 text-moss">Memuat…</p>;
   if (!user) return <Navigate to="/login" replace />;
   return children;
+}
+
+/** Halaman khusus admin: bukan admin dialihkan. Hanya tampilan; data dilindungi rules dan fungsi. */
+function AdminOnly({ children }: { children: React.ReactElement }) {
+  const { isAdmin } = useAuth();
+  return isAdmin ? children : <Navigate to="/app" replace />;
 }
 
 const ph = (title: string, description: string, akanBerisi: string[]) => (
@@ -29,6 +37,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>
             <Route index element={<DashboardPage />} />
@@ -44,6 +53,7 @@ export default function App() {
             <Route path="nilai" element={ph("Nilai", "Input dan rekap nilai siswa.", ["Input nilai per asesmen", "Rekap per tujuan pembelajaran"])} />
             <Route path="dokumen" element={ph("Dokumen", "Semua dokumen yang pernah dibuat.", ["Daftar dokumen dan statusnya", "Unduh ulang hasil ekspor"])} />
             <Route path="pengaturan" element={<PengaturanPage />} />
+            <Route path="akses-ai" element={<AdminOnly><AksesAiPage /></AdminOnly>} />
           </Route>
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>

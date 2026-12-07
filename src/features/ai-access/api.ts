@@ -1,9 +1,9 @@
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "../../lib/firebase";
-import type { AccessInput, AiFeature } from "./policy";
+import type { AccessInput, AksesFitur } from "./policy";
 
-export type AiAccessRow = { uid: string; email: string; nama: string; enabled: boolean; dailyLimit: number; monthlyLimit: number; fitur: AiFeature[]; catatan: string };
+export type AiAccessRow = { uid: string; email: string; nama: string; enabled: boolean; dailyLimit: number; monthlyLimit: number; fitur: AksesFitur[]; catatan: string };
 export type AiUsageRow = { uid: string; count: number; tokensIn: number; tokensOut: number };
 
 /** Hanya admin yang lolos aturan baca (aiAccess dan aiUsage); bagi akun lain langganan ini berakhir dengan galat. */
@@ -23,4 +23,9 @@ export function subscribeAiUsage(month: string, cb: (rows: AiUsageRow[]) => void
 export async function saveAiAccess(input: Partial<AccessInput> & { email: string }): Promise<{ uid: string; email: string; hapus: boolean }> {
   const fn = httpsCallable<typeof input, { uid: string; email: string; hapus: boolean }>(functions, "setAiAccess");
   return (await fn(input)).data;
+}
+
+/** Dokumen akses milik akun sendiri (boleh dibaca pemiliknya menurut rules); null bila belum ada. Dipakai tampilan Premium. */
+export function subscribeOwnAccess(uid: string, cb: (a: { enabled?: boolean; fitur?: string[] } | null) => void, onError: (e: Error) => void) {
+  return onSnapshot(doc(db, "aiAccess", uid), (snap) => cb(snap.exists() ? (snap.data() as { enabled?: boolean; fitur?: string[] }) : null), onError);
 }

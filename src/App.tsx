@@ -13,6 +13,7 @@ import RpmPage from "./pages/RpmPage";
 import ModulPage from "./pages/ModulPage";
 import PengaturanPage from "./pages/PengaturanPage";
 import AksesAiPage from "./pages/AksesAiPage";
+import AsesmenPage from "./pages/AsesmenPage";
 import LandingPage from "./pages/LandingPage";
 
 function RequireAuth({ children }: { children: React.ReactElement }) {
@@ -49,7 +50,11 @@ export default function App() {
             <Route path="perencanaan/rpm" element={<RpmPage />} />
             <Route path="perencanaan/rencana" element={<Navigate to="/app/perencanaan/rpm" replace />} />
             <Route path="perencanaan/modul" element={<ModulPage />} />
-            <Route path="asesmen" element={ph("Asesmen", "Soal, rubrik, dan lembar observasi.", ["Instrumen terhubung ke tujuan pembelajaran"])} />
+            <Route path="asesmen" element={<AsesmenPage />} />
+            <Route path="asesmen/bank-soal" element={<AsesmenPage kunci="bank-soal" />} />
+            <Route path="asesmen/lembar-kerja" element={<AsesmenPage kunci="lembar-kerja" />} />
+            <Route path="asesmen/tugas" element={<AsesmenPage kunci="tugas" />} />
+            <Route path="asesmen/kuis" element={<AsesmenPage kunci="kuis" />} />
             <Route path="nilai" element={ph("Nilai", "Input dan rekap nilai siswa.", ["Input nilai per asesmen", "Rekap per tujuan pembelajaran"])} />
             <Route path="dokumen" element={ph("Dokumen", "Semua dokumen yang pernah dibuat.", ["Daftar dokumen dan statusnya", "Unduh ulang hasil ekspor"])} />
             <Route path="pengaturan" element={<PengaturanPage />} />

@@ -16,14 +16,15 @@ export default function ProfileQuestions({
         const current: Choice = value?.[r.key] ?? "?";
         const options: [Choice, string][] = [["A", d.a], ["B", d.b], ["?", "Tidak tahu"]];
         return (
-          <fieldset key={r.key} className="grid gap-3 py-5 xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] xl:gap-8">
+          <div key={r.key} className="@container">
+          <fieldset className="grid gap-3 py-5 @3xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] @3xl:gap-8">
             <legend className="sr-only">{r.question}</legend>
             <div aria-hidden="true">
               <p className="font-display text-lg font-semibold">{r.question}</p>
               <p className="mt-1 text-sm text-moss">Memengaruhi: {r.affects}.</p>
             </div>
             <div>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 @xl:grid-cols-3">
                 {options.map(([c, text]) => (
                   <label key={c} className="cursor-pointer">
                     <input type="radio" name={r.key} className="peer sr-only" checked={current === c} onChange={() => onChange(r.key, c)} />
@@ -39,6 +40,7 @@ export default function ProfileQuestions({
               </p>
             </div>
           </fieldset>
+          </div>
         );
       })}
     </div>

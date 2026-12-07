@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import type { AsesmenKey } from "../app/asesmen";
 import type { JejakKey } from "../app/jejak";
+import AsesmenMini from "./AsesmenMini";
 import JejakMini from "./JejakMini";
 
 /** Kepala halaman seragam: garis tebal seperti kepala buku induk. Pakai di SETIAP halaman aplikasi. */
@@ -8,12 +10,15 @@ export default function PageHeader({
   description,
   actions,
   jejak,
+  asesmen,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
   /** Langkah rantai dokumen yang diwakili halaman ini; bila diisi, posisi halaman tampil di bawah judul. */
   jejak?: JejakKey;
+  /** Butir menu Asesmen yang diwakili halaman ini; posisi tampil di bawah judul. */
+  asesmen?: AsesmenKey;
 }) {
   return (
     <>
@@ -25,6 +30,7 @@ export default function PageHeader({
       {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
     </header>
     {jejak && <JejakMini current={jejak} />}
+    {asesmen && <AsesmenMini current={asesmen} />}
     </>
   );
 }

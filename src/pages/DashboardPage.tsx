@@ -43,7 +43,7 @@ export default function DashboardPage() {
         <aside aria-label="Akan datang" className="order-3 xl:mt-2">
           <h2 className="font-display text-2xl font-semibold">Menyusul di Kelasku</h2>
           <ul className="mt-3 border-t-2 border-ink">
-            <li className="border-b border-mist py-3"><Link to="/app/asesmen" className="font-display text-lg font-semibold hover:underline">Perangkat asesmen</Link><p className="text-moss">Soal, rubrik, dan lembar observasi yang terhubung ke tujuan pembelajaran.</p></li>
+            <li className="border-b border-mist py-3"><Link to="/app/asesmen" className="font-display text-lg font-semibold hover:underline">Asesmen</Link><p className="text-moss">Bank soal, lembar kerja, tugas, dan kuis dari tujuan yang sama.</p></li>
             <li className="border-b border-mist py-3"><Link to="/app/nilai" className="font-display text-lg font-semibold hover:underline">Rekap nilai</Link><p className="text-moss">Nilai terkumpul per tujuan pembelajaran tanpa menyalin ulang.</p></li>
           </ul>
         </aside>

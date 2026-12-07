@@ -19,10 +19,12 @@ export default function AppShell() {
       {/* Sidebar PC. Rapat agar seluruh menu (termasuk Admin) muat di tinggi 700px; bila tetap kurang, hanya daftar menu yang bergulir. */}
       <aside className="sticky top-0 hidden h-dvh flex-col self-start bg-ink px-5 py-6 text-paper print:hidden lg:flex">
         <Link to="/app" aria-label="Kelasku, ke beranda" className="text-2xl"><Logo /></Link>
-        <nav aria-label="Menu utama" className="mt-6 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [scrollbar-width:thin]">
+        <nav aria-label="Menu utama" className="mt-5 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1 [scrollbar-width:thin]">
           {visibleGroups(isAdmin).map((g, gi) => (
             <div key={gi}>
-              {g.title && <p className="mb-1 px-3 text-sm text-mist/70">{g.title}</p>}
+              {g.title && (g.to
+                ? <Link to={g.to} aria-current={pathname === g.to ? "page" : undefined} className={`mb-1 block rounded px-3 text-sm hover:text-paper ${pathname === g.to ? "font-semibold text-chalk" : "text-mist/70"}`}>{g.title}</Link>
+                : <p className="mb-1 px-3 text-sm text-mist/70">{g.title}</p>)}
               {/* Grup berurutan (rantai) diberi garis jahitan: urutannya memang urutan kerja. */}
               <ul className={g.rantai ? "ml-[1.15rem] space-y-0.5 border-l-2 border-dashed border-white/25" : "space-y-0.5"}>
                 {g.items.map((item) => {
@@ -33,11 +35,12 @@ export default function AppShell() {
                       <Link
                         to={item.to}
                         aria-current={active ? "page" : undefined}
-                        className={`block rounded-md border-l-4 py-1.5 transition-colors ${g.rantai ? "ml-2.5 pl-2 pr-1.5 text-[0.95rem]" : "px-3"} ${
+                        className={`block rounded-md border-l-4 py-1 transition-colors ${g.rantai ? "ml-2.5 pl-2 pr-1.5 text-[0.95rem]" : "px-3"} ${
                           active ? "border-chalk bg-white/10 font-semibold" : "border-transparent text-mist hover:bg-white/5"
                         }`}
                       >
                         {item.label}
+                        {item.premium && <span className="ml-2 rounded bg-chalk/20 px-1.5 py-0.5 align-middle text-[0.65rem] font-semibold text-chalk">Premium</span>}
                       </Link>
                     </li>
                   );
@@ -68,7 +71,7 @@ export default function AppShell() {
               <p className="truncate px-3 py-2 text-sm text-moss">{nama}</p>
               <Link to="/app/dokumen" className="block rounded px-3 py-2 hover:bg-mist">Dokumen</Link>
               <Link to="/app/pengaturan" className="block rounded px-3 py-2 hover:bg-mist">Pengaturan</Link>
-              {isAdmin && <Link to="/app/akses-ai" className="block rounded px-3 py-2 hover:bg-mist">Akses AI</Link>}
+              {isAdmin && <Link to="/app/akses-ai" className="block rounded px-3 py-2 hover:bg-mist">Akses premium</Link>}
               <button onClick={logout} className="block w-full rounded px-3 py-2 text-left font-medium hover:bg-mist">
                 Keluar
               </button>

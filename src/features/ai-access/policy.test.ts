@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkQuota, GRANT_DEFAULTS, GRANT_MAX, OWNER_EMAILS_DEFAULT, OWNER_LIMITS, parseOwnerEmails, periodKeys, resolveEntitlement, validateAccessInput } from "./policy";
+import { AKSES_FEATURES, checkQuota, GRANT_DEFAULTS, GRANT_MAX, OWNER_EMAILS_DEFAULT, OWNER_LIMITS, parseOwnerEmails, periodKeys, punyaFitur, resolveEntitlement, validateAccessInput } from "./policy";
 
 const owners = ["arif.azwar79@gmail.com"];
 const base = { emailVerified: true, admin: true, ownerEmails: owners, access: null, feature: "modul" as const };
@@ -63,5 +63,16 @@ describe("akses AI (AI-5)", () => {
     expect(() => validateAccessInput({ email: "g@x.id", dailyLimit: 10, monthlyLimit: 5, fitur: ["rpm"] }, owners)).toThrow(/lebih kecil/);
     expect(() => validateAccessInput({ email: "g@x.id", dailyLimit: 3, monthlyLimit: 30, fitur: [] }, owners)).toThrow(/fitur/);
     expect(() => validateAccessInput({ email: "g@x.id", dailyLimit: 3, monthlyLimit: 30, fitur: ["rpm"], catatan: "x".repeat(301) }, owners)).toThrow(/Catatan/);
+  });
+  it("fitur LMS (tugas, kuis) dapat diberikan bersama fitur AI; hanya fitur dikenal yang diterima", () => {
+    const r = validateAccessInput({ email: "g@x.id", dailyLimit: 3, monthlyLimit: 30, fitur: ["tugas", "kuis", "rpm", "lain"] }, owners);
+    expect(r.fitur).toEqual(["tugas", "kuis", "rpm"]);
+    expect([...AKSES_FEATURES]).toEqual(["rpm", "modul", "tugas", "kuis"]);
+  });
+  it("punyaFitur: aktif dan tercantum; dinonaktifkan atau tidak tercantum berarti tidak", () => {
+    expect(punyaFitur({ enabled: true, fitur: ["tugas"] }, "tugas")).toBe(true);
+    expect(punyaFitur({ enabled: true, fitur: ["tugas"] }, "kuis")).toBe(false);
+    expect(punyaFitur({ enabled: false, fitur: ["tugas"] }, "tugas")).toBe(false);
+    expect(punyaFitur(null, "tugas")).toBe(false);
   });
 });

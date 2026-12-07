@@ -10,9 +10,15 @@
  */
 import { DAILY_LIMIT } from "../rpm-ai/config";
 
-export const AI_FEATURES = ["rpm", "modul"] as const; // "materi" menyusul
+export const AI_FEATURES = ["rpm", "modul"] as const; // penyusun dokumen dengan AI ("materi" menyusul)
 export type AiFeature = (typeof AI_FEATURES)[number];
-export const FEATURE_LABEL: Record<AiFeature, string> = { rpm: "RPM", modul: "Modul siswa" };
+/** Fitur LMS untuk guru Premium (belum dibangun; akses sudah dapat diberikan dan ditampilkan). */
+export const LMS_FEATURES = ["tugas", "kuis"] as const;
+export type LmsFeature = (typeof LMS_FEATURES)[number];
+/** Semua fitur yang dapat diberikan admin lewat aiAccess/{uid}.fitur. Hanya AI_FEATURES yang diperiksa fungsi AI. */
+export const AKSES_FEATURES = [...AI_FEATURES, ...LMS_FEATURES] as const;
+export type AksesFitur = (typeof AKSES_FEATURES)[number];
+export const FEATURE_LABEL: Record<AksesFitur, string> = { rpm: "RPM", modul: "Modul siswa", tugas: "Tugas", kuis: "Kuis" };
 
 export const OWNER_EMAILS_DEFAULT = ["arif.azwar79@gmail.com"];
 export const OWNER_LIMITS = { daily: DAILY_LIMIT, monthly: 300 };
@@ -65,7 +71,7 @@ export function checkQuota(day: number, month: number, dailyLimit: number, month
   return null;
 }
 
-export type AccessInput = { email: string; hapus: boolean; enabled: boolean; dailyLimit: number; monthlyLimit: number; fitur: AiFeature[]; catatan: string };
+export type AccessInput = { email: string; hapus: boolean; enabled: boolean; dailyLimit: number; monthlyLimit: number; fitur: AksesFitur[]; catatan: string };
 
 /** Memvalidasi masukan admin (tidak dipercaya, walau pemanggilnya admin). Melempar Error berpesan jelas. */
 export function validateAccessInput(raw: unknown, ownerEmails: string[]): AccessInput {
@@ -82,9 +88,12 @@ export function validateAccessInput(raw: unknown, ownerEmails: string[]): Access
   const dailyLimit = int(o.dailyLimit, "Batas harian", GRANT_MAX.daily);
   const monthlyLimit = int(o.monthlyLimit, "Batas bulanan", GRANT_MAX.monthly);
   if (monthlyLimit < dailyLimit) throw new Error("Batas bulanan tidak boleh lebih kecil dari batas harian");
-  const fitur = [...new Set((Array.isArray(o.fitur) ? o.fitur : []).filter((f): f is AiFeature => (AI_FEATURES as readonly unknown[]).includes(f)))];
+  const fitur = [...new Set((Array.isArray(o.fitur) ? o.fitur : []).filter((f): f is AksesFitur => (AKSES_FEATURES as readonly unknown[]).includes(f)))];
   if (!fitur.length) throw new Error("Pilih minimal satu fitur");
   const catatan = o.catatan === undefined || o.catatan === null ? "" : String(o.catatan).trim();
   if (catatan.length > 300) throw new Error("Catatan terlalu panjang (maksimal 300 karakter)");
   return { email, hapus: false, enabled: o.enabled !== false, dailyLimit, monthlyLimit, fitur, catatan };
 }
+
+/** Apakah dokumen akses memberi fitur ini (aktif dan fiturnya tercantum). Dipakai tampilan; penegakan tetap di server. */
+export const punyaFitur = (access: AccessLike, fitur: AksesFitur): boolean => access?.enabled === true && (access.fitur ?? []).includes(fitur);

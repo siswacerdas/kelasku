@@ -118,7 +118,7 @@ Kuota `aiUsage/{uid}_{tanggal}` dibagi bersama RPM dan modul.
 ai-access/policy.ts          resolveEntitlement, checkQuota, periodKeys (WIB), validateAccessInput (murni, teruji)
 functions/requireAiAccess    pemilik terverifikasi atau aiAccess/{uid} aktif untuk fitur; kuota harian+bulanan dalam satu transaksi
 functions/setAiAccess        admin memberi/mengubah/mencabut akses lewat surel (Auth -> uid)
-aiAccess/{uid}               { email, nama, enabled, dailyLimit, monthlyLimit, fitur[], catatan }  (tulis hanya fungsi)
+aiAccess/{uid}               { email, nama, enabled, dailyLimit, monthlyLimit, fitur[rpm|modul|tugas|kuis], catatan }  (tulis hanya fungsi)
 aiUsage/{uid}_{hari|bulan}   { kind, period, count, n_rpm, n_modul, tokensIn, tokensOut }       (tulis hanya fungsi; admin baca)
 /app/akses-ai                halaman admin (menu Admin > Akses AI; hanya tampilan, penegakan di rules dan fungsi)
 ```

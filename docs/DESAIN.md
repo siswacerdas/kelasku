@@ -79,3 +79,10 @@ Penilaian pemilik: perubahan 0.17.0 hanya menyentuh huruf; warna dan tata letak 
 - **Isi**: tiap bujukan = catatan tangan, judul pendek, satu kalimat, satu gambar. Dibuang dari halaman depan: daftar jejak tujuh langkah, "Sudah tersedia/Menyusul", bagian masalah berkas, dan peragaan ketik sekali (peragaan tetap ada di halaman masuk).
 - **Bingkai gambar** (`FrameGambar`, `app/gambar.ts`): jendela peramban dan bingkai ponsel dengan rasio terkunci; slot kosong menampilkan petunjuk berisi nama berkas dan ukuran. Cara mengganti gambar ada di README.
 
+## Revisi 0.20.0: halaman masuk, menu Asesmen, Pengaturan
+- **Masuk** mengikuti halaman depan: papan tulis hijau, kartu krem berisi tombol, gambar aplikasi (slot `langkah`) di atas papan kuning, satu kalimat penarik.
+- **Menu Asesmen**: grup berjudul (menaut ke ringkasan) berisi Bank soal, Lembar kerja, Tugas, Kuis; Tugas dan Kuis bertanda **Premium** (pil kuning). Bank soal adalah sumber; lembar kerja, tugas, dan kuis turunannya. Halaman ringkasan memakai `BarisDokumen`; halaman anak memuat gambaran isi, asal data, dan panel Premium (kuning lembut) yang menunjukkan status akses akun. `AsesmenMini` menandai posisi halaman, seperti `JejakMini` pada perencanaan.
+- **Placeholder** (Nilai, Dokumen, dan halaman anak Asesmen) ditulis ulang: label "Segera", daftar isi yang akan ada, bayangan lembar; bukan satu kalimat kosong.
+- **Pengaturan**: pertanyaan profil memakai container query; pilihan bertumpuk penuh pada kolom sempit dan tiga kolom hanya bila lebar wadah cukup.
+- **Akses premium** (sebelumnya Akses AI): fitur dikelompokkan menjadi penyusun AI (RPM, Modul) dan LMS (Tugas, Kuis).
+

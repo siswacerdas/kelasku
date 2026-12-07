@@ -2,20 +2,11 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import FrameGambar from "../components/FrameGambar";
 import Logo from "../components/Logo";
+import Papan from "../components/Papan";
 import PaketHarga from "../components/PaketHarga";
 import { useAuth } from "../features/auth/AuthContext";
 
 const wadah = "mx-auto w-full max-w-[110rem] px-4 sm:px-8 xl:px-12 2xl:px-16";
-
-/** Papan warna di belakang bingkai (offset), memberi kedalaman tanpa bayangan lembut. */
-function Papan({ warna, children }: { warna: string; children: ReactNode }) {
-  return (
-    <div className="relative">
-      <span aria-hidden="true" className={`absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-5 sm:translate-y-5 ${warna}`} />
-      <div className="relative">{children}</div>
-    </div>
-  );
-}
 
 /** Satu bujukan: catatan tangan, judul pendek, satu kalimat. Isi gambar dipasang sebagai anak. `balik` menukar sisi gambar. */
 function Bujukan({ id, kicker, judul, sub, balik = false, gelap = false, children }: { id?: string; kicker: string; judul: string; sub: string; balik?: boolean; gelap?: boolean; children: ReactNode }) {

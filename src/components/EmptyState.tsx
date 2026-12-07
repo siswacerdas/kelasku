@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 const bar = (w: string, tone = "bg-mist") => <div className={`h-2.5 rounded-sm ${tone} ${w}`} />;
 
 /** Bayangan samar dari isi sebenarnya (bukan ilustrasi): pengguna melihat bentuk hasil yang akan mengisi halaman ini. */
-function Bayangan({ jenis }: { jenis: "lembar" | "tabel" | "daftar" }) {
+export function Bayangan({ jenis }: { jenis: "lembar" | "tabel" | "daftar" }) {
   if (jenis === "tabel") {
     return (
       <div className="border border-mist bg-white/60 p-3">

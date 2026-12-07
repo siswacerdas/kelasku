@@ -1,5 +1,5 @@
-export type NavItem = { to: string; label: string; end?: boolean; prefix?: string; adminOnly?: boolean };
-export type NavGroup = { title?: string; items: NavItem[]; rantai?: boolean }; // rantai: butir berurutan sebagai langkah kerja (garis jahitan di sidebar)
+export type NavItem = { to: string; label: string; end?: boolean; prefix?: string; adminOnly?: boolean; premium?: boolean };
+export type NavGroup = { title?: string; to?: string; items: NavItem[]; rantai?: boolean }; // rantai: butir berurutan sebagai langkah kerja (garis jahitan di sidebar)
 
 /** Menu PC (sidebar). Urutannya mengikuti alur kerja guru, bukan daftar fitur teknis. */
 export const navGroups: NavGroup[] = [
@@ -18,14 +18,23 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    title: "Asesmen",
+    to: "/app/asesmen", // judul grup menaut ke halaman ringkasan
     items: [
-      { to: "/app/asesmen", label: "Asesmen" },
+      { to: "/app/asesmen/bank-soal", label: "Bank soal" },
+      { to: "/app/asesmen/lembar-kerja", label: "Lembar kerja" },
+      { to: "/app/asesmen/tugas", label: "Tugas", premium: true },
+      { to: "/app/asesmen/kuis", label: "Kuis", premium: true },
+    ],
+  },
+  {
+    items: [
       { to: "/app/nilai", label: "Nilai" },
       { to: "/app/dokumen", label: "Dokumen" },
     ],
   },
   { items: [{ to: "/app/pengaturan", label: "Pengaturan" }] },
-  { title: "Admin", items: [{ to: "/app/akses-ai", label: "Akses AI", adminOnly: true }] },
+  { title: "Admin", items: [{ to: "/app/akses-ai", label: "Akses premium", adminOnly: true }] },
 ];
 
 /** Menu yang terlihat: butir adminOnly hanya untuk admin (tampilan saja; penegakan ada di rules dan fungsi). Grup kosong dibuang. */

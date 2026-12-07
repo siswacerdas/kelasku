@@ -3,6 +3,35 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.20.0] – 2026-12-06 – Halaman masuk, menu Asesmen (bank soal, lembar kerja, tugas, kuis), dan perbaikan Pengaturan
+**Latar**: setelah halaman depan, pemilik meminta halaman masuk dan halaman lain dirapikan, serta menu Asesmen disusun: isinya lembar kerja, tugas, kuis, dan bank soal; tugas dan kuis kelak berfungsi seperti LMS untuk guru Premium. Audit tangkapan layar menemukan satu cacat nyata di Pengaturan.
+
+**Ide visual**
+- **Masuk**: papan tulis hijau, kartu krem berisi tombol, gambar aplikasi di atas papan kuning (selaras halaman depan).
+- **Asesmen**: bank soal sebagai sumber dengan tiga turunan (lembar kerja, tugas, kuis); Premium bertanda kuning; `AsesmenMini` seperti jejak pada perencanaan.
+
+**Ditambah**
+- `app/asesmen.ts` (sumber tunggal menu, ringkasan, dan halaman anak; 4 uji), `pages/AsesmenPage.tsx` (ringkasan dan empat halaman anak), rute `/app/asesmen/bank-soal|lembar-kerja|tugas|kuis`, `components/AsesmenMini.tsx`, `components/Papan.tsx` (diekstrak dari halaman depan).
+- Kerangka akses Premium untuk tampilan: `features/akses/useAkses.ts`, `subscribeOwnAccess`, panel Premium pada halaman Tugas dan Kuis (status akun: aktif atau belum). Fitur LMS `tugas` dan `kuis` ditambahkan ke `aiAccess/{uid}.fitur` (`AKSES_FEATURES`, `LMS_FEATURES`, `punyaFitur`; 2 uji baru).
+- Sidebar: grup "Asesmen" (judulnya menaut ke ringkasan) dengan tanda Premium pada Tugas dan Kuis.
+
+**Diubah**
+- `LoginPage` dirancang ulang; `PlaceholderPage` ditulis ulang (label Segera, daftar isi, bayangan lembar, panel Premium) dan dipakai Asesmen, Nilai, Dokumen.
+- Halaman "Akses AI" menjadi **"Akses premium"**: fitur dikelompokkan (penyusun AI, LMS); batas harian dan bulanan berlabel khusus AI. Beranda: "Menyusul" menaut ke ringkasan Asesmen.
+- Sidebar dirapatkan agar menu bertambah empat butir tetap muat (guru sampai tinggi 800 px, admin 900 px).
+
+**Diperbaiki**: Pengaturan > Profil sekolah: pilihan jawaban tergencet dan teks terpotong ("Pinggira") pada layar 1440 px; kini memakai container query.
+
+**Cek ulang**: AI-5 (fitur LMS tidak memengaruhi fungsi AI), UI-4, UI-11 (baru), LAYOUT-1 sampai LAYOUT-6 untuk Masuk, Asesmen, Pengaturan, dan Kelas (360, 1440, 1920 px), ROLE-1.
+
+**Deploy**: `functions/` bundel memuat kebijakan akses, jadi **`setAiAccess` harus di-deploy ulang** (`firebase deploy --only functions:setAiAccess,functions:generateRpm,functions:generateModul`) agar admin dapat memberi akses `tugas` dan `kuis`; tanpa itu fungsi lama menolak fitur tersebut. Aturan Firestore tidak berubah.
+
+**Teruji**: `tsc`, `npm test`, `npm run build`, `npm --prefix functions run build`; tangkapan layar nyata Masuk (PC dan HP), Pengaturan, ringkasan Asesmen, halaman Tugas (akun guru), halaman Kuis (admin, tinggi 800 px).
+
+**Belum teruji**: tampilan panel Premium untuk akun yang sudah diberi akses (hanya jalur admin dan jalur belum-Premium yang dipotret), tampilan HP halaman anak Asesmen, dan pemberian akses `tugas` dan `kuis` lewat halaman Akses premium setelah deploy ulang.
+
+**Belum dikerjakan**: isi nyata Bank soal, Lembar kerja, Tugas, dan Kuis; Nilai dan Dokumen masih "Segera"; halaman Kelas (daftar siswa kosong) dan Alur belum memakai `EmptyState` penuh; kebijakan akses LMS di server dan model data kelas daring (tahap LMS).
+
 ## [0.19.0] – 2026-12-06 – Halaman depan sebagai halaman penjualan, dengan bingkai gambar
 **Latar**: pemilik menilai perubahan 0.17.0 hanya menyentuh huruf, sedangkan warna dan tata letak belum cukup baik; yang seharusnya dijual adalah kalimat pembujuk dan tangkapan layar, bukan penjelasan rinci; dan meminta bingkai agar gambar dapat dipasang kemudian.
 

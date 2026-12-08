@@ -3,6 +3,15 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.20.1] – 2026-12-06 – Catatan deploy: izin pembangun fungsi dilengkapi
+**Latar**: deploy fungsi gagal lagi dengan "missing permission on the build service account", tepat setelah `setAiAccess` ditambahkan dan `generateRpm` dan `generateModul` diperbarui. Build lokal dan unggah lolos; yang gagal Cloud Build di Google.
+
+**Penyebab**: bukan kode. Akun Compute Engine bawaan (`236087174847-compute@developer.gserviceaccount.com`) yang dipakai Cloud Build proyek baru belum punya peran pembangun yang lengkap. Fungsi lama tampil "updating" karena pembuatan sebelumnya gagal dan meninggalkan fungsi berstatus gagal.
+
+**Diperbaiki (dokumen)**: README langkah 3 memuat daftar peran lengkap (sesuai dokumentasi Google: `cloudbuild.builds.builder`, `logging.logWriter`, `artifactregistry.writer`, `run.builder`, ditambah `storage.objectViewer`, `datastore.user`, `firebaseauth.viewer`), perintah PowerShell, cara memeriksa, dan cara membaca log Cloud Build untuk menemukan izin yang masih kurang.
+
+**Cek ulang**: DEPLOY-3. **Belum teruji**: pemberian peran dan deploy ulang di proyek pemilik (di luar jangkauan lingkungan pengembangan).
+
 ## [0.20.0] – 2026-12-06 – Halaman masuk, menu Asesmen (bank soal, lembar kerja, tugas, kuis), dan perbaikan Pengaturan
 **Latar**: setelah halaman depan, pemilik meminta halaman masuk dan halaman lain dirapikan, serta menu Asesmen disusun: isinya lembar kerja, tugas, kuis, dan bank soal; tugas dan kuis kelak berfungsi seperti LMS untuk guru Premium. Audit tangkapan layar menemukan satu cacat nyata di Pengaturan.
 

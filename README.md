@@ -37,7 +37,15 @@ Skrip `scripts/cek-deps.mjs` memeriksa dependensi dan menampilkan penyebabnya (p
 AI memakai **Google Gemini** (bukan Anthropic). Prasyarat: paket Firebase Blaze, peran admin sudah dipasang (lihat atas), dan **kunci API Gemini** dari Google AI Studio (aistudio.google.com/apikey). Untuk pemakaian sungguhan (apalagi kelak untuk pengguna premium), pakai kunci dari proyek yang **penagihannya aktif (tingkat berbayar)**: pada tingkat gratis, isi permintaan boleh dipakai Google untuk meningkatkan produknya.
 1. `npm i -g firebase-tools`, lalu `firebase login` dengan akun yang menjadi Owner/Editor proyek `kelasku-e69c2` (cek dengan `firebase login:list` dan `firebase projects:list`).
 2. `npm --prefix functions install` (folder `functions/` punya dependensi sendiri; wajib setelah clone baru atau setelah `functions/package.json` berubah).
-3. **Izin akun layanan (proyek baru; langkah ini sering terlewat):** Cloud Build memakai akun layanan Compute Engine bawaan (`NOMOR_PROYEK-compute@developer.gserviceaccount.com`, nomor proyek ada di tautan log galat). Bila deploy gagal dengan "missing permission on the build service account", beri akun itu peran berikut di Google Cloud Console > IAM, atau lewat PowerShell:
+3. **Izin akun layanan (proyek baru; langkah ini sering terlewat):** `gcloud` TIDAK harus terpasang di komputer: buka Google Cloud Console, pilih proyek, lalu klik ikon **Activate Cloud Shell** (terminal di kanan atas) dan jalankan versi bash di bawah, atau beri peran lewat IAM > Grant access. Penjelasan lengkap: Cloud Build memakai akun layanan Compute Engine bawaan (`NOMOR_PROYEK-compute@developer.gserviceaccount.com`, nomor proyek ada di tautan log galat). Bila deploy gagal dengan "missing permission on the build service account", beri akun itu peran berikut di Google Cloud Console > IAM, atau lewat PowerShell:
+   Cloud Shell (bash):
+   ```
+   P=kelasku-e69c2; SA=NOMOR_PROYEK-compute@developer.gserviceaccount.com
+   for r in roles/cloudbuild.builds.builder roles/logging.logWriter roles/artifactregistry.writer roles/run.builder roles/storage.objectViewer roles/datastore.user roles/firebaseauth.viewer; do
+     gcloud projects add-iam-policy-binding $P --member="serviceAccount:$SA" --role=$r --condition=None --quiet
+   done
+   ```
+   PowerShell (hanya bila gcloud terpasang):
    ```
    $P = "kelasku-e69c2"; $SA = "NOMOR_PROYEK-compute@developer.gserviceaccount.com"
    foreach ($r in "roles/cloudbuild.builds.builder","roles/logging.logWriter","roles/artifactregistry.writer","roles/run.builder","roles/storage.objectViewer","roles/datastore.user","roles/firebaseauth.viewer") {

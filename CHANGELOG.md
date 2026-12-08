@@ -3,6 +3,13 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.20.2] – 2026-12-06 – Catatan deploy: cara memberi izin tanpa memasang gcloud
+**Latar**: pemilik menjalankan perintah pemeriksaan dan mendapat "gcloud is not recognized". Perintah pemberian peran di 0.20.1 ternyata tidak pernah berjalan, dan log Cloud Build menyatakan akun Compute Engine tidak boleh menulis log (`logging.logEntries.create`).
+
+**Diperbaiki (dokumen)**: README langkah 3 menyebut Cloud Shell (terminal bawaan Console, `gcloud` sudah ada dan sudah masuk) dengan skrip bash, dan jalur IAM > Grant access; PowerShell hanya bila gcloud terpasang.
+
+**Cek ulang**: DEPLOY-3. **Belum teruji**: pemberian peran dan deploy ulang di proyek pemilik.
+
 ## [0.20.1] – 2026-12-06 – Catatan deploy: izin pembangun fungsi dilengkapi
 **Latar**: deploy fungsi gagal lagi dengan "missing permission on the build service account", tepat setelah `setAiAccess` ditambahkan dan `generateRpm` dan `generateModul` diperbarui. Build lokal dan unggah lolos; yang gagal Cloud Build di Google.
 

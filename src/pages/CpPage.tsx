@@ -25,7 +25,7 @@ function Elemen({ mapel, elemen, fase, showMapel }: { mapel: CpMapel; elemen: Cp
       <div className={`mt-3 grid gap-x-8 gap-y-5 ${COLS[shown.length as 1 | 2 | 3]}`}>
         {shown.map((f) => (
           <div key={f} className="min-w-0">
-            <p className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-1 text-sm font-semibold">
+            <p className="flex items-baseline justify-between gap-3 border-b border-garis-kuat pb-1 text-sm font-semibold">
               <span>Fase {f}, {FASE_LABEL[f]}</span>
               <button onClick={() => copy(f)} className="font-medium text-moss underline">{copied === f ? "Tersalin" : "Salin"}</button>
             </p>
@@ -62,7 +62,7 @@ export default function CpPage() {
             {/* HP/tablet: pilihan dropdown. PC lebar: daftar tegak yang tetap terlihat saat menggulir. */}
             <label className="block xl:hidden">
               <span className="font-medium">Mata pelajaran</span>
-              <select value={mapel.id} onChange={(e) => { setMapelId(e.target.value); setQuery(""); }} className="mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink">
+              <select value={mapel.id} onChange={(e) => { setMapelId(e.target.value); setQuery(""); }} className="mt-1 block isian">
                 {groups.map((g) => (
                   <optgroup key={g.s} label={SUMBER_LABEL[g.s]}>
                     {g.list.map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
@@ -96,7 +96,7 @@ export default function CpPage() {
             <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
               <label className="block min-w-[14rem] flex-1">
                 <span className="font-medium">Cari di seluruh CP</span>
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="mis. menyimak, simbol, pecahan" className="mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="mis. menyimak, simbol, pecahan" className="mt-1 block isian" />
               </label>
               <div role="group" aria-label="Filter fase" className="flex flex-wrap gap-1">
                 {(["semua", ...FASES] as const).map((f) => (

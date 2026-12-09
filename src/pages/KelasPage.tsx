@@ -9,7 +9,7 @@ import StudentList from "../features/kelas/StudentList";
 import AddStudentsPanel from "../features/kelas/AddStudentsPanel";
 import ClassProfile from "../features/profil/ClassProfile";
 
-const btn = "rounded-lg border-2 border-ink px-4 py-2.5 font-semibold hover:bg-mist";
+const btn = "btn btn-sekunder";
 
 export default function KelasPage() {
   const { user } = useAuth();
@@ -51,7 +51,7 @@ export default function KelasPage() {
       <PageHeader jejak="kelas"
         title="Kelas & siswa"
         description="Data induk yang dipakai semua dokumen. Isi sekali di sini."
-        actions={<button onClick={() => setForm("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</button>}
+        actions={<button onClick={() => setForm("new")} className="btn btn-utama">Tambah kelas</button>}
       />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
@@ -69,7 +69,7 @@ export default function KelasPage() {
       {classes === null ? (
         <p className="mt-10 text-moss">Memuat kelas…</p>
       ) : classes.length === 0 ? (
-        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<button onClick={() => setForm("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</button>}>
+        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<button onClick={() => setForm("new")} className="btn btn-utama">Tambah kelas</button>}>
           Tambahkan kelas pertama Anda, lalu isi daftar siswanya. Daftar siswa dapat diimpor dari Excel, dan semua dokumen berikutnya memakai data ini.
         </EmptyState>
       ) : (
@@ -105,7 +105,7 @@ export default function KelasPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <button onClick={() => setPanelOpen((v) => !v)} className="rounded-lg bg-chalk px-4 py-2.5 font-semibold text-ink hover:brightness-95 2xl:hidden">
+                  <button onClick={() => setPanelOpen((v) => !v)} className="btn btn-utama 2xl:hidden">
                     {panelOpen ? "Tutup" : "Tambah siswa"}
                   </button>
                   <button onClick={() => setForm("edit")} className={btn}>Ubah kelas</button>

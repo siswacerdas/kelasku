@@ -10,6 +10,13 @@
   --color-krem: #f6f0df; /* latar hangat halaman penjualan */
   --color-kapur-muda: #f4e4a6; /* blok kuning lembut halaman penjualan */
   --color-kertas: #fffdf8; /* lembar dokumen (RPM, modul) */
+  --color-meja: #e4e7e2; /* latar luar jendela aplikasi */
+  --color-sisi: #f2f4f0; /* sidebar aplikasi */
+  --color-aksen: #1f7a5a; /* aksi utama di dalam aplikasi */
+  --color-aksen-tua: #176247;
+  --color-garis: #e1e5e0; /* garis halus */
+  --color-garis-kuat: #c8cfc9; /* batas isian dan tombol */
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-tulisan: "Caveat", "Segoe Script", cursive; /* tulisan tangan guru: hanya untuk catatan pendek */
@@ -74,3 +81,43 @@ body {
 @media print {
   body { background: #fff; }
 }
+
+/*
+ * TEMA MEJA (dalam aplikasi, /app/*): tampilan alat kerja bergaya jendela macOS. Mengubah variabel pada pembungkus
+ * membuat seluruh halaman di dalamnya ikut: permukaan putih, garis halus, huruf UI netral (Inter), teks kedua yang lebih tenang.
+ * Halaman penjualan dan halaman masuk TIDAK memakai kelas ini dan tetap bertema papan tulis.
+ */
+.tema-meja {
+  --color-paper: #ffffff;
+  --color-mist: #eaede9;
+  --color-moss: #5a6761;
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-ui);
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+.tema-meja h1, .tema-meja h2, .tema-meja h3 { letter-spacing: -0.022em; }
+.tema-meja :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-aksen) 45%, transparent); outline-offset: 2px; }
+
+@layer components {
+  /* Tombol: satu bentuk, tiga bobot. Utilitas (mt-3, w-full, dst.) tetap bisa menimpa. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.5rem; padding: 0.5rem 1rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.25rem; cursor: pointer; transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-utama { background: var(--color-aksen); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(20 48 43 / 0.18); }
+  .btn-utama:hover:not(:disabled) { background: var(--color-aksen-tua); }
+  .btn-sekunder { background: #fff; color: var(--color-ink); border: 1px solid var(--color-garis-kuat); box-shadow: 0 1px 2px rgb(20 48 43 / 0.06); }
+  .btn-sekunder:hover:not(:disabled) { background: var(--color-mist); }
+  .btn-teks { background: transparent; color: var(--color-aksen-tua); padding-inline: 0.5rem; }
+  .btn-teks:hover:not(:disabled) { background: var(--color-mist); }
+  .btn-kecil { padding: 0.25rem 0.625rem; font-size: 0.8125rem; line-height: 1.125rem; }
+  /* Isian: bingkai tipis, cincin fokus hijau. */
+  .isian { width: 100%; border-radius: 0.5rem; border: 1px solid var(--color-garis-kuat); background: #fff; padding: 0.5rem 0.75rem; font-size: 0.9375rem; line-height: 1.375rem; }
+  .isian:focus { outline: none; border-color: var(--color-aksen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-aksen) 22%, transparent); }
+  /* Kartu dan kelompok. */
+  .kartu { background: #fff; border: 1px solid var(--color-garis); border-radius: 0.75rem; box-shadow: 0 1px 2px rgb(20 48 43 / 0.04); }
+  .lencana { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px; padding: 0.0625rem 0.5rem; font-size: 0.75rem; font-weight: 600; line-height: 1.25rem; background: var(--color-mist); color: var(--color-ink); }
+  .lencana-kuning { background: color-mix(in srgb, var(--color-chalk) 40%, white); }
+}
+

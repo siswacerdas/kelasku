@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-export const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
-export const btn = "rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-mist";
+export const field = "mt-1 block isian";
+export const btn = "btn btn-sekunder";
 
 export function Txt({ label, value, onChange, rows = 3, hint }: { label: string; value: string; onChange: (v: string) => void; rows?: number; hint?: string }) {
   return (

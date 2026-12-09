@@ -13,7 +13,7 @@ import { DAILY_LIMIT } from "./config";
 import { buildModulGenInput } from "./context";
 import { validateModulGenInput } from "./validate";
 
-const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const sel = "mt-1 block isian";
 const FORMAT_LABEL: Record<FormatModul, string> = { cetak: "Cetak", digital: "Digital", keduanya: "Cetak dan digital" };
 
 /** Panel pembuat modul siswa dengan AI. Hanya dirender untuk admin; pemeriksaan sebenarnya tetap di fungsi dan rules. */
@@ -93,7 +93,7 @@ export default function ModulAiPanel({ ws, cp, onDone }: { ws: string; cp: CpDat
       <p className="mt-3 text-sm text-moss">Nilai Islami: {islami ? "aktif" : "nonaktif"} (mengikuti Pengaturan sekolah).</p>
       {error && <p role="alert" className="mt-4 text-sm font-medium text-red-800">{error}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        <button onClick={run} disabled={busy || !pick} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-50">{busy ? "Menyusun, mohon tunggu..." : "Susun dengan AI"}</button>
+        <button onClick={run} disabled={busy || !pick} className="btn btn-utama">{busy ? "Menyusun, mohon tunggu..." : "Susun dengan AI"}</button>
         {busy && <p role="status" className="text-sm text-moss">Sedang bekerja bagian demi bagian. Jangan menutup halaman ini.</p>}
         {options.length === 0 && <p className="text-sm text-moss">Belum ada tangga scaffolding dari TP berstatus siap di ruang kerja Anda.</p>}
       </div>

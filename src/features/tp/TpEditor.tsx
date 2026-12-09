@@ -5,7 +5,7 @@ import { saveTp } from "./api";
 import { KKO_LEVEL, KKO_SUGGESTIONS, UJI, asesmenRowFor, composeTp, countLevels, faseOfGrade, lintTp, type TpDoc, type TpFields } from "./model";
 import { emptyTp } from "./model";
 
-const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const field = "mt-1 block isian";
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
 
@@ -105,7 +105,7 @@ export default function TpEditor({
           </li>
         ))}
       </ol>
-      <button onClick={() => setT((o) => ({ ...o, tahapan: [...o.tahapan, ""] }))} className="mt-3 rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-mist">Tambah langkah</button>
+      <button onClick={() => setT((o) => ({ ...o, tahapan: [...o.tahapan, ""] }))} className="mt-3 btn btn-sekunder">Tambah langkah</button>
 
       <h3 className="mt-8 font-display text-xl font-semibold">Cara asesmen</h3>
       {row && <p className="text-moss">Untuk {t.kko.trim().toLowerCase()}, bentuk yang lazim sesuai: {row.sesuai}.</p>}
@@ -148,8 +148,8 @@ export default function TpEditor({
 
       {error && <p role="alert" className="mt-4 text-sm font-medium text-red-800">{error}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-50">Simpan sebagai siap</button>
-        <button disabled={busy} onClick={() => save("draf")} className="rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist disabled:opacity-60">Simpan sebagai draf</button>
+        <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="btn btn-utama">Simpan sebagai siap</button>
+        <button disabled={busy} onClick={() => save("draf")} className="btn btn-sekunder">Simpan sebagai draf</button>
         {nErr > 0 && <p className="text-sm text-moss">Status siap terbuka setelah semua yang perlu diperbaiki selesai.</p>}
       </div>
     </section>

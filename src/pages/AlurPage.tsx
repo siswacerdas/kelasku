@@ -9,7 +9,7 @@ import { applyOrder } from "../features/atp/api";
 import AtpRow from "../features/atp/AtpRow";
 import { FASE_GRADES, labelMap, lintAlur, moveToGrade, moveWithin, rekapJp, shortTp, sortTps, type OrderUpdate } from "../features/atp/model";
 
-const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const sel = "mt-1 block isian";
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
 
@@ -71,7 +71,7 @@ export default function AlurPage() {
                 const col = tps.filter((t) => t.grade === g);
                 return (
                   <div key={g} className="min-w-0">
-                    <h2 className="border-b-4 border-ink pb-2 font-display text-2xl font-extrabold">
+                    <h2 className="border-b border-garis pb-2 text-xl font-bold">
                       Kelas {g} <span className="font-sans text-base font-normal text-moss">{gi === 0 ? "fondasi proses" : "penguatan kompleksitas"}</span>
                     </h2>
                     {col.length === 0 ? (
@@ -113,7 +113,7 @@ export default function AlurPage() {
             <section aria-label="Rekap JP" className="mt-10">
               <h2 className="font-display text-2xl font-semibold">Rekap JP</h2>
               <p className="text-sm text-moss">Estimasi indikatif; sesuaikan dengan kalender akademik.</p>
-              <div className="mt-3 border-b-2 border-ink pb-1 text-sm font-semibold">
+              <div className="mt-3 border-b border-garis-kuat pb-1 text-sm font-semibold">
                 <div className="grid grid-cols-[minmax(0,1fr)_3rem_3rem_3rem_3rem] gap-x-2">
                   <span>Elemen</span><span className="text-right">TP</span><span className="text-right">JP</span>{grades.map((g) => <span key={g} className="text-right">K{g}</span>)}
                 </div>

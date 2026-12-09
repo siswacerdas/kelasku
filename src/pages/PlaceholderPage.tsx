@@ -9,7 +9,7 @@ function PanelPremium({ fitur, nama }: { fitur: AksesFitur; nama: string }) {
   const { punya, memuat } = useAkses();
   const aktif = punya(fitur);
   return (
-    <aside aria-label="Fitur Premium" className="mt-8 border-2 border-ink bg-kapur-muda p-5">
+    <aside aria-label="Fitur Premium" className="kartu mt-8 bg-kapur-muda p-5">
       <p className="font-display text-lg font-extrabold">Fitur Premium</p>
       <p className="mt-1">
         {memuat ? "Memeriksa akses Anda..." : aktif
@@ -44,7 +44,7 @@ export default function PlaceholderPage({
             {terhubung && <span className="text-sm text-moss">{terhubung}</span>}
           </p>
           <h2 className="mt-4 font-display text-2xl font-semibold">Yang akan ada di halaman ini</h2>
-          <ul className="mt-3 max-w-[60ch] border-t-2 border-ink">
+          <ul className="mt-3 max-w-[60ch] border-t border-garis-kuat">
             {akanBerisi.map((t) => (
               <li key={t} className="flex gap-3 border-b border-mist py-3">
                 <span aria-hidden="true" className="mt-1.5 h-3 w-3 shrink-0 rounded-full border-2 border-dashed border-ink/50 bg-paper" />

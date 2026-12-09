@@ -3,7 +3,7 @@ import { deleteStudent, updateStudent } from "./api";
 import { checkStudent } from "./importParser";
 import type { StudentDoc } from "./types";
 
-const input = "w-full rounded-md border-2 border-mist bg-white px-2 py-2 focus:border-ink";
+const input = "isian";
 // Satu definisi kolom dipakai kepala dan baris agar selalu sejajar.
 const cols = "md:grid-cols-[2.5rem_minmax(0,1fr)_8rem_9rem_4rem_11rem]";
 
@@ -43,7 +43,7 @@ export default function StudentList({ ws, students, onError }: { ws: string; stu
 
   return (
     <div>
-      <div className={`hidden border-b-2 border-ink pb-2 text-sm font-semibold md:grid md:gap-x-4 ${cols}`}>
+      <div className={`hidden border-b border-garis-kuat pb-2 text-sm font-semibold md:grid md:gap-x-4 ${cols}`}>
         <span>No</span><span>Nama</span><span>NIS</span><span>NISN</span><span>L/P</span><span />
       </div>
       <ol>

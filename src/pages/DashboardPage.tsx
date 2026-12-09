@@ -6,8 +6,8 @@ import Jejak from "../components/Jejak";
 import PageHeader from "../components/PageHeader";
 
 /**
- * Beranda. Ide visual: bukan ringkasan angka, melainkan jejak dokumen berjahit yang menunjukkan di mana pekerjaan guru berhenti,
- * dengan satu langkah berikutnya yang besar. Isinya berubah mengikuti data ruang kerja.
+ * Beranda. Tiga kartu: jejak dokumen (di mana pekerjaan Anda berhenti), satu langkah berikutnya yang jelas, dan yang menyusul.
+ * Di HP langkah berikutnya tampil paling atas; di PC jejak melintang penuh di atas dua kartu.
  */
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -17,34 +17,33 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={namaDepan ? `Halo, ${namaDepan}.` : "Halo."} description={counts ? "Ini posisi pekerjaan Anda di rantai dokumen, dan langkah yang paling berguna berikutnya." : "Memuat data ruang kerja Anda."} />
+      <PageHeader title={namaDepan ? `Halo, ${namaDepan}` : "Halo"} description={counts ? "Ini posisi pekerjaan Anda di rantai dokumen, dan langkah yang paling berguna berikutnya." : "Memuat data ruang kerja Anda."} />
 
-      {/* Satu grid: di HP urutannya langkah berikutnya, jejak, lalu yang menyusul; di PC jejak melintang penuh di atas dua kolom. */}
-      <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
-      <section aria-label="Jejak dokumen" className="order-2 xl:order-1 xl:col-span-2">
-        <h2 className="font-display text-2xl font-semibold">Jejak dokumen Anda</h2>
-        <p className="mt-1 max-w-[65ch] text-moss">Setiap langkah memakai hasil langkah sebelumnya. Jahitan menyambung dari kelas sampai RPM dan modul siswa.</p>
-        <div className="mt-8"><Jejak counts={counts} nextKey={next?.key} /></div>
-      </section>
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <section aria-label="Jejak dokumen" className="kartu order-2 p-6 sm:p-7 xl:order-1 xl:col-span-2">
+          <h2 className="text-lg font-bold">Jejak dokumen Anda</h2>
+          <p className="mt-1 max-w-[65ch] text-moss">Setiap langkah memakai hasil langkah sebelumnya. Jahitan menyambung dari kelas sampai RPM dan modul siswa.</p>
+          <div className="mt-8"><Jejak counts={counts} nextKey={next?.key} /></div>
+        </section>
 
-        <section aria-label="Langkah berikutnya" className="order-1 border-l-8 border-chalk pl-6 xl:order-2 xl:mt-2">
-          <h2 className="font-display text-lg font-semibold text-moss">Langkah berikutnya</h2>
+        <section aria-label="Langkah berikutnya" className="kartu order-1 p-6 sm:p-8 xl:order-2">
+          <span className="lencana lencana-kuning">Langkah berikutnya</span>
           {next ? (
             <>
-              <p className="mt-2 max-w-[28ch] font-display text-3xl font-extrabold leading-tight sm:text-4xl">{next.label}</p>
-              <p className="mt-3 max-w-[55ch] text-lg text-moss">{next.kalimat}</p>
-              <Link to={next.to} className="mt-6 inline-block rounded-lg bg-chalk px-6 py-3 font-semibold text-ink hover:brightness-95">{next.aksi}</Link>
+              <p className="mt-4 max-w-[22ch] text-3xl font-bold leading-tight tracking-tight sm:text-[2rem]">{next.label}</p>
+              <p className="mt-3 max-w-[52ch] text-moss">{next.kalimat}</p>
+              <Link to={next.to} className="btn btn-utama mt-6 px-5 py-2.5">{next.aksi}</Link>
             </>
           ) : (
-            <p className="mt-2 text-lg text-moss">Memuat...</p>
+            <p className="mt-4 text-moss">Memuat...</p>
           )}
         </section>
 
-        <aside aria-label="Akan datang" className="order-3 xl:mt-2">
-          <h2 className="font-display text-2xl font-semibold">Menyusul di Kelasku</h2>
-          <ul className="mt-3 border-t-2 border-ink">
-            <li className="border-b border-mist py-3"><Link to="/app/asesmen" className="font-display text-lg font-semibold hover:underline">Asesmen</Link><p className="text-moss">Bank soal, lembar kerja, tugas, dan kuis dari tujuan yang sama.</p></li>
-            <li className="border-b border-mist py-3"><Link to="/app/nilai" className="font-display text-lg font-semibold hover:underline">Rekap nilai</Link><p className="text-moss">Nilai terkumpul per tujuan pembelajaran tanpa menyalin ulang.</p></li>
+        <aside aria-label="Akan datang" className="kartu order-3 p-6 sm:p-7">
+          <h2 className="text-lg font-bold">Menyusul di Kelasku</h2>
+          <ul className="mt-3 divide-y divide-garis">
+            <li className="py-3"><Link to="/app/asesmen" className="font-semibold hover:text-aksen-tua hover:underline">Asesmen</Link><p className="text-moss">Bank soal, lembar kerja, tugas, dan kuis dari tujuan yang sama.</p></li>
+            <li className="py-3"><Link to="/app/nilai" className="font-semibold hover:text-aksen-tua hover:underline">Rekap nilai</Link><p className="text-moss">Nilai terkumpul per tujuan pembelajaran tanpa menyalin ulang.</p></li>
           </ul>
         </aside>
       </div>

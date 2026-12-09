@@ -86,3 +86,12 @@ Penilaian pemilik: perubahan 0.17.0 hanya menyentuh huruf; warna dan tata letak 
 - **Pengaturan**: pertanyaan profil memakai container query; pilihan bertumpuk penuh pada kolom sempit dan tiga kolom hanya bila lebar wadah cukup.
 - **Akses premium** (sebelumnya Akses AI): fitur dikelompokkan menjadi penyusun AI (RPM, Modul) dan LMS (Tugas, Kuis).
 
+## Revisi 0.21.0: tema meja (bergaya macOS) untuk seluruh aplikasi
+Penilaian pemilik: isi aplikasi sangat generik, tidak profesional, dan membuat malas mengurusinya; referensi: tampilan macOS. Diagnosis (dari tangkapan layar): tiap halaman berpola sama (judul besar, garis 4 px, formulir di latar pucat), tombol dan isian bergaya "buku tulis" yang tidak konsisten, tanpa ikon, tanpa kedalaman, dan tanpa rasa "aplikasi".
+**Prinsip yang diambil dari macOS (bukan menyalin Apple):** jendela membulat di atas meja; sidebar terang dengan ikon dan pil aktif beraksen; toolbar lengket berlatar kabut dengan judul dan aksi sejajar; kontrol bersegmen untuk tab; daftar berkelompok dalam kartu dengan garis halus; tombol utama beraksen, tombol kedua putih berbatas tipis; cincin fokus lembut; huruf UI netral (Inter); bayangan halus bukan garis tebal.
+**Yang dipertahankan dari identitas Kelasku:** jahitan putus-putus untuk urutan nyata (jejak, grup Perencanaan di sidebar), kuning kapur untuk penanda dan Premium, hijau tinta sebagai teks, dan seluruh halaman penjualan dan masuk bertema papan tulis (tidak berubah).
+- **Token**: `meja` (latar luar), `sisi` (sidebar), `aksen` dan `aksen-tua` (aksi utama, #1F7A5A), `garis` dan `garis-kuat`; variabel `--color-paper/mist/moss` dan huruf ditimpa di dalam `.tema-meja`, sehingga halaman lama ikut tanpa disunting satu per satu.
+- **Komponen**: `.btn` (utama, sekunder, teks, kecil), `.isian`, `.kartu`, `.lencana`; `Ikon` (lucide-react) untuk menu; `PageHeader` sebagai toolbar; `BarisDokumen` dalam kartu berkelompok; status Siap, Draf, Terbit sebagai lencana.
+- **Kerangka**: PC berupa jendela setinggi layar dengan isi bergulir di dalamnya; HP berupa bar atas, isi, dan menu bawah berikon.
+- **Belum (tahap berikutnya)**: Pengaturan sebagai kelompok bergaya Pengaturan Sistem dengan sakelar; editor RPM, modul, dan tangga (isian padat); dialog sebagai lembar (sheet); palet perintah (Cmd/Ctrl+K); mode gelap; keadaan kosong, tabel, dan daftar siswa yang disegarkan.
+

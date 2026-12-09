@@ -17,7 +17,7 @@ import ModulAiPanel from "../features/modul-ai/AiPanel";
 import { countIssues, emptyModul, lintModul, prefillFromScaffold, type ModulDoc, type ModulFields } from "../features/modul/model";
 
 type Editing = { mode: "mine" | "library"; id: string | null; fields: ModulFields };
-const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const sel = "mt-1 block isian";
 
 export default function ModulPage() {
   const { user, isAdmin } = useAuth();
@@ -79,13 +79,13 @@ export default function ModulPage() {
 
   if (editing) return <ModulEditor key={(editing.id ?? "baru") + editing.mode} ws={ws} uid={ws} mode={editing.mode} id={editing.id} initial={editing.fields} cp={cp} sekolah={sekolah} islami={islami} onClose={() => setEditing(null)} />;
 
-  const tabBtn = (t: "mine" | "library", label: string) => <button onClick={() => setTab(t)} aria-pressed={tab === t} className={`border-b-4 px-4 py-2 ${tab === t ? "border-chalk font-semibold" : "border-transparent text-moss"}`}>{label}</button>;
+  const tabBtn = (t: "mine" | "library", label: string) => <button onClick={() => setTab(t)} aria-pressed={tab === t} className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${tab === t ? "bg-white font-semibold shadow-sm" : "text-moss hover:text-ink"}`}>{label}</button>;
   return (
     <>
       <PageHeader jejak="modul" title="Modul siswa" description="Modul ajar mandiri: teks yang dibaca dan dikerjakan langsung oleh siswa, tersusun dari tangga scaffolding. Gunakan modul dari pustaka atau susun sendiri, lalu cetak." />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {info && <p role="status" className="mt-6 rounded-lg border border-mist bg-white px-4 py-3">{info}</p>}
-      <div className="mt-8 flex flex-wrap gap-1 border-b border-mist">{tabBtn("mine", "Modul saya")}{tabBtn("library", isAdmin ? "Pustaka (admin)" : "Pustaka modul")}</div>
+      <div role="group" aria-label="Sumber dokumen" className="mt-4 inline-flex gap-0.5 rounded-lg bg-mist p-0.5">{tabBtn("mine", "Modul saya")}{tabBtn("library", isAdmin ? "Pustaka (admin)" : "Pustaka modul")}</div>
 
       <section aria-label="Membuat modul" className="mt-6 border-b border-mist pb-6">
         <h2 className="font-display text-xl font-semibold">{tab === "library" ? "Buat modul untuk pustaka" : "Buat modul baru"}</h2>
@@ -95,7 +95,7 @@ export default function ModulPage() {
               <select className={sel} value={start} onChange={(e) => setStart(e.target.value)}>
                 <option value="">Kosong, ketik dari awal</option>{startOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select></label>
-            <button onClick={() => startNew(tab)} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Susun modul</button>
+            <button onClick={() => startNew(tab)} className="btn btn-utama">Susun modul</button>
           </div>
         ) : <p className="mt-2 text-moss">Pustaka dikelola admin. Pilih modul di bawah, lalu tekan Gunakan untuk menyalinnya dan menyesuaikannya dengan kelas Anda.</p>}
       </section>
@@ -105,15 +105,15 @@ export default function ModulPage() {
         mine === null ? <p className="mt-10 text-moss">Memuat…</p> : mine.length === 0 ? (
           <EmptyState judul="Belum ada modul" bayangan="lembar">Susun dari tangga scaffolding Anda, atau gunakan modul dari pustaka. Jumlah subunit mengikuti jumlah anak tangga.</EmptyState>
         ) : (
-          <ol className="mt-4">
+          <ol className="kartu mt-5 overflow-hidden">
             {mine.map((r) => {
               const c = countIssues(lintModul(r, { islami }));
               return (
                 <BarisDokumen key={r.id}
                   meta={<>{mapelName(r.mapelId)}, kelas {r.grade || "?"}, {r.subunit.length} subunit{r.sumber ? ", dari pustaka" : ""}</>} judul={<>{r.judul || "(tanpa judul)"}</>}
-                  penanda={<span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
+                  penanda={<span className={`lencana ${r.status === "siap" ? "bg-aksen/15 text-aksen-tua" : "lencana-kuning"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
                   ringkas={<span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>}
-                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r })} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Buka</button>}
+                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r })} className="btn btn-sekunder">Buka</button>}
                   lain={<>
                     {confirming === r.id ? (<><button onClick={async () => { try { await deleteModul(ws, r.id); } catch { setError("Modul belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(r.id)} className="text-moss underline">Hapus</button>}
                   </>}
@@ -131,12 +131,12 @@ export default function ModulPage() {
           {library === null ? <p className="mt-10 text-moss">Memuat…</p> : shownLib.length === 0 ? (
             <EmptyState judul="Belum ada modul di pustaka untuk pilihan ini" bayangan="lembar">{isAdmin ? "Buat modul pertama di atas." : "Pustaka terus ditambah."}</EmptyState>
           ) : (
-            <ol className="mt-4">
+            <ol className="kartu mt-5 overflow-hidden">
               {shownLib.map((l) => (
                 <BarisDokumen key={l.id}
                   meta={<>{mapelName(l.mapelId)}, kelas {l.grade || "?"}, {l.subunit.length} subunit</>} judul={<>{l.judul}</>}
-                  penanda={isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
-                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Gunakan</button>}
+                  penanda={isAdmin && <span className={`lencana ${l.status === "terbit" ? "bg-aksen/15 text-aksen-tua" : "lencana-kuning"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
+                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="btn btn-sekunder">Gunakan</button>}
                   lain={<>
                     {isAdmin && (<>
                       <button onClick={() => setEditing({ mode: "library", id: l.id, fields: l })} className="underline">Ubah</button>

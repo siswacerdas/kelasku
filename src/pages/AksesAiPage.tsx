@@ -5,7 +5,7 @@ import { saveAiAccess, subscribeAiAccess, subscribeAiUsage, type AiAccessRow, ty
 import { AI_FEATURES, AKSES_FEATURES, FEATURE_LABEL, GRANT_DEFAULTS, GRANT_MAX, LMS_FEATURES, OWNER_LIMITS, periodKeys, type AksesFitur } from "../features/ai-access/policy";
 import { explainAiError } from "../features/rpm-ai/client";
 
-const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const field = "mt-1 block isian";
 const nf = new Intl.NumberFormat("id-ID");
 type Form = { email: string; enabled: boolean; dailyLimit: number; monthlyLimit: number; fitur: AksesFitur[]; catatan: string };
 const kosong: Form = { email: "", enabled: true, dailyLimit: GRANT_DEFAULTS.daily, monthlyLimit: GRANT_DEFAULTS.monthly, fitur: [...AKSES_FEATURES], catatan: "" };
@@ -51,7 +51,7 @@ export default function AksesAiPage() {
     setBusy(false);
   }
 
-  const edit = (r: AiAccessRow) => { setForm({ email: r.email, enabled: r.enabled, dailyLimit: r.dailyLimit, monthlyLimit: r.monthlyLimit, fitur: r.fitur, catatan: r.catatan }); setInfo(null); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const edit = (r: AiAccessRow) => { setForm({ email: r.email, enabled: r.enabled, dailyLimit: r.dailyLimit, monthlyLimit: r.monthlyLimit, fitur: r.fitur, catatan: r.catatan }); setInfo(null); setError(null); document.getElementById("isi-utama")?.scrollTo({ top: 0, behavior: "smooth" }); };
   const toggleFeature = (f: AksesFitur) => setForm((s) => ({ ...s, fitur: s.fitur.includes(f) ? s.fitur.filter((x) => x !== f) : [...s.fitur, f] }));
 
   return (
@@ -64,7 +64,7 @@ export default function AksesAiPage() {
 
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
         <section aria-label="Daftar akses">
-          <div className="border-b-2 border-ink py-3">
+          <div className="border-b border-garis py-3">
             <p className="font-display text-lg font-semibold">Pemilik (Anda)</p>
             <p className="text-moss">Selalu diizinkan, tanpa perlu diatur. Jatah {OWNER_LIMITS.daily} per hari dan {OWNER_LIMITS.monthly} per bulan.</p>
             <p className="mt-1 text-sm">Bulan {month}: <strong>{own?.count ?? 0}</strong> pembuatan, {nf.format((own?.tokensIn ?? 0) + (own?.tokensOut ?? 0))} token.</p>
@@ -90,7 +90,7 @@ export default function AksesAiPage() {
                         {r.catatan && <p className="mt-1 text-sm text-moss">{r.catatan}</p>}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <button onClick={() => edit(r)} disabled={busy} className="rounded-md border-2 border-ink px-3 py-1.5 text-sm font-medium hover:bg-mist disabled:opacity-50">Ubah</button>
+                        <button onClick={() => edit(r)} disabled={busy} className="btn btn-sekunder btn-kecil">Ubah</button>
                         {confirmDel === r.uid ? (
                           <>
                             <button onClick={() => remove(r.email)} disabled={busy} className="rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-paper disabled:opacity-50">Ya, cabut</button>
@@ -113,7 +113,7 @@ export default function AksesAiPage() {
           <p className="mt-6 max-w-[65ch] text-sm text-moss">Akun non-admin yang diberi akses tercatat di sini. Penyusun AI baru dapat dipakai mereka setelah penyimpanan ke ruang kerja pribadi dibuka; tugas dan kuis dibuka saat fiturnya selesai dibangun.</p>
         </section>
 
-        <form onSubmit={submit} aria-label="Beri atau ubah akses" className="h-fit border-t-4 border-ink pt-5 xl:border-l-4 xl:border-t-0 xl:pl-6 xl:pt-0">
+        <form onSubmit={submit} aria-label="Beri atau ubah akses" className="h-fit border-t border-garis pt-5 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
           <h2 className="font-display text-xl font-semibold">Beri atau ubah akses</h2>
           <label className="mt-4 block"><span className="font-medium">Surel Google akun</span>
             <input className={field} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="nama@gmail.com" autoComplete="off" />
@@ -136,7 +136,7 @@ export default function AksesAiPage() {
           <label className="mt-4 block"><span className="font-medium">Catatan (opsional)</span><input className={field} maxLength={300} value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} placeholder="mis. paket premium sampai Juni" /></label>
           <label className="mt-4 flex items-center gap-2"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />Akses aktif</label>
           <div className="mt-5 flex flex-wrap gap-3">
-            <button type="submit" disabled={busy} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-50">{busy ? "Menyimpan..." : "Simpan akses"}</button>
+            <button type="submit" disabled={busy} className="btn btn-utama">{busy ? "Menyimpan..." : "Simpan akses"}</button>
             <button type="button" onClick={() => setForm(kosong)} disabled={busy} className="rounded-lg px-4 py-3 font-medium hover:bg-mist disabled:opacity-50">Kosongkan</button>
           </div>
         </form>

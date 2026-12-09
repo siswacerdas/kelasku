@@ -3,7 +3,7 @@ import { addClass, updateClass } from "./api";
 import type { ClassDoc } from "./types";
 import { currentYearLabel, faseForGrade } from "./types";
 
-const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const field = "mt-1 block isian";
 
 export default function ClassForm({
   ws, initial, existing, onClose, onSaved,
@@ -63,10 +63,10 @@ export default function ClassForm({
           <input className={field} value={yearLabel} onChange={(e) => setYearLabel(e.target.value)} inputMode="numeric" />
         </label>
         <div className="flex gap-3">
-          <button disabled={busy} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-60">
+          <button disabled={busy} className="btn btn-utama">
             Simpan kelas
           </button>
-          <button type="button" onClick={onClose} className="rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist">
+          <button type="button" onClick={onClose} className="btn btn-sekunder">
             Batal
           </button>
         </div>

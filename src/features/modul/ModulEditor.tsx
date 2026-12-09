@@ -11,7 +11,7 @@ import {
 
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
-const H2 = "mt-12 border-b-4 border-ink pb-2 font-display text-3xl font-extrabold";
+const H2 = "mt-12 border-b border-garis pb-2 text-2xl font-bold";
 const H3 = "mt-8 font-display text-xl font-semibold";
 const AKTIVITAS: [AktivitasJenis, string][] = [["", "Belum ditentukan"], ["membaca", "Membaca"], ["menulis", "Menulis"], ["mengamati", "Mengamati"], ["menyimak", "Menyimak"], ["berdiskusi", "Berdiskusi"], ["mencari-tahu", "Mencari tahu"], ["berlatih", "Berlatih"], ["berhitung", "Berhitung"], ["berkarya", "Berkarya"]];
 
@@ -49,7 +49,7 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
   return (
     <div>
       <button onClick={onClose} className="text-moss underline">Kembali</button>
-      <header className="mt-3 border-b-4 border-ink pb-4">
+      <header className="mt-3 border-b border-garis pb-4">
         <p className="text-sm font-medium text-moss">{mode === "library" ? "Pustaka modul (admin)" : "Modul saya"}</p>
         <h2 className="mt-1 font-display text-3xl font-extrabold">{m.judul || "Modul baru"}</h2>
         <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-moss">
@@ -221,8 +221,8 @@ export default function ModulEditor({ ws, uid, mode, id, initial, cp, sekolah, i
 
           {error && <p role="alert" className="mt-6 text-sm font-medium text-red-800">{error}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-50">{mode === "library" ? "Terbitkan ke pustaka" : "Simpan sebagai siap"}</button>
-            <button disabled={busy} onClick={() => save("draf")} className="rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist disabled:opacity-60">Simpan sebagai draf</button>
+            <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="btn btn-utama">{mode === "library" ? "Terbitkan ke pustaka" : "Simpan sebagai siap"}</button>
+            <button disabled={busy} onClick={() => save("draf")} className="btn btn-sekunder">Simpan sebagai draf</button>
             {nErr > 0 && <p className="text-sm text-moss">Status siap terbuka setelah semua yang perlu diperbaiki selesai.</p>}
           </div>
         </div>

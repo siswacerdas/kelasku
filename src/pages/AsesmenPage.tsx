@@ -16,7 +16,7 @@ export default function AsesmenPage({ kunci }: { kunci?: AsesmenKey }) {
   return (
     <>
       <PageHeader title="Asesmen" description="Satu bank soal menjadi lembar kerja, tugas, dan kuis." />
-      <ul className="mt-4 max-w-5xl">
+      <ul className="kartu mt-5 max-w-5xl overflow-hidden">
         {ASESMEN_ITEMS.map((i) => (
           <BarisDokumen
             key={i.key}

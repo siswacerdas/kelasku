@@ -10,7 +10,7 @@ import { deleteTp, subscribeTp } from "../features/tp/api";
 import TpEditor from "../features/tp/TpEditor";
 import { composeTp, countLevels, lintTp, type TpDoc } from "../features/tp/model";
 
-const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const sel = "mt-1 block isian";
 
 export default function TujuanPage() {
   const { user } = useAuth();
@@ -44,7 +44,7 @@ export default function TujuanPage() {
       <PageHeader jejak="tp"
         title="Tujuan pembelajaran"
         description="TP lahir dari bedah CP: rumusan kompetensi, tahapan proses, dan cara asesmen. Telaah mutu menemani setiap langkah."
-        actions={<button onClick={() => setEditing("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah TP</button>}
+        actions={<button onClick={() => setEditing("new")} className="btn btn-utama">Tambah TP</button>}
       />
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
 
@@ -64,26 +64,26 @@ export default function TujuanPage() {
           {list === null ? (
             <p className="mt-10 text-moss">Memuat TP…</p>
           ) : shown.length === 0 ? (
-            <EmptyState judul={list.length === 0 ? "Belum ada tujuan pembelajaran" : "Tidak ada TP untuk pilihan ini"} bayangan="lembar" aksi={<button onClick={() => setEditing("new")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah TP</button>}>
+            <EmptyState judul={list.length === 0 ? "Belum ada tujuan pembelajaran" : "Tidak ada TP untuk pilihan ini"} bayangan="lembar" aksi={<button onClick={() => setEditing("new")} className="btn btn-utama">Tambah TP</button>}>
               {list.length === 0 ? "Mulailah dari satu TP, lengkap dengan tahapan proses dan cara asesmennya. Alur, tangga, RPM, dan modul akan mengambil dari sini." : "Ubah pilihan kelas atau mata pelajaran di atas, atau tambah TP baru."}
             </EmptyState>
           ) : (
-            <ol className="mt-6">
+            <ol className="kartu mt-6 overflow-hidden">
               {shown.map((t) => {
                 const issues = lintTp(t, { mapelFase: cp?.mapel.find((m) => m.id === t.mapelId)?.fase });
                 const { error: e, warn: w } = countLevels(issues);
                 return (
-                  <li key={t.id} className="grid gap-3 border-b border-mist py-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-8"><div>
+                  <li key={t.id} className="grid gap-3 border-b border-garis px-5 py-4 last:border-b-0 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-8"><div>
                     <p className="text-sm font-medium text-moss">
                       {mapelName(t.mapelId)}, kelas {t.grade}{t.semester ? `, semester ${t.semester}` : ""}, {t.cpElemen || "TP mandiri"}
                     </p>
                     <p className="mt-1 max-w-[70ch] font-display text-lg font-semibold leading-snug">{composeTp(t)}</p>
                     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <span className={`border-l-4 pl-2 font-semibold ${t.status === "siap" ? "border-ink" : "border-chalk"}`}>{t.status === "siap" ? "Siap" : "Draf"}</span>
+                      <span className={`lencana ${t.status === "siap" ? "bg-aksen/15 text-aksen-tua" : "lencana-kuning"}`}>{t.status === "siap" ? "Siap" : "Draf"}</span>
                       <span>{t.jp} JP, {t.tahapan.length} langkah</span>
                       <span className="text-moss">{e === 0 && w === 0 ? "Lolos telaah mutu" : `${e} perlu diperbaiki, ${w} saran`}</span>
                       <span className="flex gap-4">
-                        <button onClick={() => setEditing(t)} className="rounded-md border-2 border-ink px-3 py-0.5 font-medium hover:bg-mist">Ubah</button>
+                        <button onClick={() => setEditing(t)} className="btn btn-sekunder btn-kecil">Ubah</button>
                         {confirming === t.id ? (
                           <><button onClick={() => remove(t.id)} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>
                         ) : (

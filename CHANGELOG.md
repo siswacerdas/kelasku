@@ -3,6 +3,31 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.21.0] – 2026-12-06 – Tema meja: overhaul tampilan seluruh aplikasi (referensi macOS)
+**Latar**: pemilik menilai isi aplikasi sangat generik, tidak profesional, dan membuat malas mengurusinya; meminta overhaul seluruh desain dengan tampilan macOS sebagai referensi. Rincian prinsip dan diagnosis di `docs/DESAIN.md` (Revisi 0.21.0).
+
+**Ide visual**: aplikasi sebagai jendela macOS di atas meja: sidebar terang berikon, toolbar lengket, kartu dan daftar berkelompok, tombol beraksen hijau; jahitan jejak dan kuning kapur dipertahankan sebagai ciri Kelasku.
+
+**Ditambah**
+- Lapisan desain bersama di `index.css`: token (`meja`, `sisi`, `aksen`, `garis`), `.tema-meja`, dan kelas komponen `.btn`, `.isian`, `.kartu`, `.lencana`.
+- `components/Ikon.tsx` (lucide-react), `components/tata.ts` (padding bersama), data `ikon` pada setiap butir menu (`nav.ts`), uji `Ikon.test.ts`.
+- **Dependensi baru: `lucide-react`** (tertulis di `package.json`). Jalankan `npm install` setelah menyalin; commit `package-lock.json` yang berubah.
+- Huruf Inter ditambahkan di `index.html`.
+
+**Diubah**
+- `AppShell` ditulis ulang: jendela membulat setinggi layar (PC), isi bergulir di dalam jendela, sidebar terang berikon dengan pil aktif hijau dan grup Perencanaan berjahit, blok pengguna, bar atas dan menu bawah berikon (HP).
+- `PageHeader` menjadi toolbar lengket berlatar kabut; `BarisDokumen` dan daftar TP, RPM, modul, dan asesmen menjadi daftar berkelompok dalam kartu; status Siap/Draf/Terbit menjadi lencana; tab RPM dan Modul menjadi kontrol bersegmen; pilihan profil memakai aksen hijau; Beranda dirancang ulang sebagai tiga kartu.
+- 61 pemakaian gaya lama (22 tombol utama, 20 tombol bingkai, 19 isian) dimigrasikan secara terprogram ke kelas komponen; aturan tebal 2 sampai 4 px diganti garis halus.
+- `ModulPreview` mempertahankan huruf dokumen (Public Sans dan Bricolage) walau memakai tema baru.
+
+**Cek ulang**: UI-12 (baru), UI-2, UI-4, UI-6, UI-7, LAYOUT-1 sampai LAYOUT-6 pada semua halaman aplikasi (360, 1440, 1920 px), **cetak dan simpan PDF modul**, perilaku tombol Buka, Gunakan, Ubah, Terbitkan, Hapus (RPM dan Modul), tab RPM dan Modul, pindah halaman mengembalikan isi ke atas, tautan jangkar `#ceklis-modul`, sidebar dengan banyak butir (admin).
+
+**Teruji**: `tsc`, `npm test` (199 uji), `npm run build`; tangkapan layar nyata Beranda, Tujuan, Pengaturan, RPM (PC) dan Beranda (HP); uji PDF pratinjau modul: 16 halaman, tanpa sidebar atau toolbar, sampul putih polos.
+
+**Belum teruji**: editor RPM, modul, dan tangga dengan tema baru (isian padat), halaman Kelas dan Alur setelah migrasi, dialog dan konfirmasi hapus, tampilan 1920 dan 2560 px, serta pemakaian lama di peramban Safari dan Firefox.
+
+**Belum dikerjakan (tahap berikutnya)**: Pengaturan bergaya Pengaturan Sistem dengan sakelar; editor padat; dialog sebagai lembar; palet perintah Ctrl+K; mode gelap; keadaan kosong dan tabel yang disegarkan.
+
 ## [0.20.2] – 2026-12-06 – Catatan deploy: cara memberi izin tanpa memasang gcloud
 **Latar**: pemilik menjalankan perintah pemeriksaan dan mendapat "gcloud is not recognized". Perintah pemberian peran di 0.20.1 ternyata tidak pernah berjalan, dan log Cloud Build menyatakan akun Compute Engine tidak boleh menulis log (`logging.logEntries.create`).
 

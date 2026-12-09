@@ -33,13 +33,13 @@ export default function ModulPreview({ m, mapelNama, sekolah, showKunci, onToggl
     <div>
       <div className="flex flex-wrap items-center gap-4 print:hidden">
         <button onClick={onBack} className="text-moss underline">Kembali ke penyusunan</button>
-        <button onClick={() => window.print()} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Cetak atau simpan PDF</button>
+        <button onClick={() => window.print()} className="btn btn-utama">Cetak atau simpan PDF</button>
         <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={showKunci} onChange={(e) => onToggleKunci(e.target.checked)} /><span>Sertakan kunci jawaban (halaman guru)</span></label>
       </div>
       <p className="mt-2 text-sm text-moss print:hidden">Gunakan menu cetak peramban lalu pilih "Simpan sebagai PDF". Hanya teks siswa yang tercetak.</p>
 
       <div className="mt-6 rounded-lg bg-mist/50 px-2 py-6 sm:px-8 print:mt-0 print:bg-transparent print:p-0">
-      <article className="mx-auto max-w-[48rem] border border-mist bg-kertas p-6 leading-relaxed shadow-sm sm:p-10 print:max-w-none print:border-0 print:bg-white print:p-0 print:shadow-none">
+      <article className="font-sans [--font-sans:'Public_Sans',ui-sans-serif,system-ui,sans-serif] [--font-display:'Bricolage_Grotesque',ui-sans-serif,system-ui,sans-serif] mx-auto max-w-[48rem] border border-mist bg-kertas p-6 leading-relaxed shadow-sm sm:p-10 print:max-w-none print:border-0 print:bg-white print:p-0 print:shadow-none">
         <header className="break-after-page border-4 border-ink p-8 text-center">
           <p className="font-display text-lg">{mapelNama}</p>
           <h1 className="mt-6 font-display text-5xl font-extrabold">{m.judul || "(judul unit)"}</h1>

@@ -29,14 +29,14 @@ export default function Jejak({ counts, current, nextKey }: { counts: JejakCount
                 <svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l2.6 2.6L9 1" fill="none" stroke="#F3F6F4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               )}
             </span>
-            <Link to={s.to} aria-current={current === s.key ? "page" : undefined} className="font-display text-lg font-semibold hover:underline">
+            <Link to={s.to} aria-current={current === s.key ? "page" : undefined} className="text-[1.02rem] font-semibold hover:underline">
               {s.label}
             </Link>
             <p className="text-sm text-moss">
               {counts ? ringkasan(s.key, counts) : "Memuat..."}
               {st && <span className="sr-only"> ({kataStatus[st]})</span>}
             </p>
-            {nextKey === s.key && <p className="mt-1"><span className="rounded bg-chalk px-1.5 py-0.5 text-xs font-semibold text-ink">berikutnya</span></p>}
+            {nextKey === s.key && <p className="mt-1"><span className="lencana lencana-kuning">berikutnya</span></p>}
           </li>
         );
       })}

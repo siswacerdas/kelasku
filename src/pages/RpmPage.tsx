@@ -15,7 +15,7 @@ import RpmEditor from "../features/rpm/RpmEditor";
 import AiPanel from "../features/rpm-ai/AiPanel";
 
 type Editing = { mode: "mine" | "library"; id: string | null; fields: RpmFields; judul?: string; notes: string[]; tp?: TpDoc };
-const sel = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const sel = "mt-1 block isian";
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const MAX_FILE = 2 * 1024 * 1024;
 
@@ -107,7 +107,7 @@ export default function RpmPage() {
     );
 
   const tabBtn = (t: "mine" | "library", label: string) => (
-    <button onClick={() => setTab(t)} aria-pressed={tab === t} className={`border-b-4 px-4 py-2 ${tab === t ? "border-chalk font-semibold" : "border-transparent text-moss"}`}>{label}</button>
+    <button onClick={() => setTab(t)} aria-pressed={tab === t} className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${tab === t ? "bg-white font-semibold shadow-sm" : "text-moss hover:text-ink"}`}>{label}</button>
   );
   const readyTps = (tps ?? []).filter((t) => t.status === "siap");
 
@@ -117,7 +117,7 @@ export default function RpmPage() {
       {error && <p role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {info && <p role="status" className="mt-6 rounded-lg border border-mist bg-white px-4 py-3">{info}</p>}
 
-      <div className="mt-8 flex flex-wrap gap-1 border-b border-mist">{tabBtn("mine", "RPM saya")}{tabBtn("library", isAdmin ? "Pustaka (admin)" : "Pustaka RPM")}</div>
+      <div role="group" aria-label="Sumber dokumen" className="mt-4 inline-flex gap-0.5 rounded-lg bg-mist p-0.5">{tabBtn("mine", "RPM saya")}{tabBtn("library", isAdmin ? "Pustaka (admin)" : "Pustaka RPM")}</div>
 
       {/* Membuat RPM: ketik langsung atau unggah template. Admin melakukannya untuk pustaka. */}
       <section aria-label="Membuat RPM" className="mt-6 border-b border-mist pb-6">
@@ -129,9 +129,9 @@ export default function RpmPage() {
                 <option value="">Kosong, ketik dari awal</option>
                 {readyTps.map((t) => <option key={t.id} value={t.id}>{mapelName(t.mapelId)}, kelas {t.grade}: {composeTp(t).replace(/^Siswa harus bisa /, "").slice(0, 70)}</option>)}
               </select></label>
-            <button onClick={() => startNew(tab)} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Ketik RPM</button>
-            <button onClick={downloadTemplate} disabled={busy} className="rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist disabled:opacity-60">Unduh template Excel</button>
-            <label className="cursor-pointer rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist">Unggah template<input type="file" accept=".xlsx" className="sr-only" onChange={(e) => onFile(e, tab)} /></label>
+            <button onClick={() => startNew(tab)} className="btn btn-utama">Ketik RPM</button>
+            <button onClick={downloadTemplate} disabled={busy} className="btn btn-sekunder">Unduh template Excel</button>
+            <label className="cursor-pointer btn btn-sekunder">Unggah template<input type="file" accept=".xlsx" className="sr-only" onChange={(e) => onFile(e, tab)} /></label>
           </div>
         ) : <p className="mt-2 text-moss">Pustaka dikelola admin. Pilih RPM di bawah, lalu tekan Gunakan untuk menyalinnya ke RPM saya dan menyesuaikannya.</p>}
       </section>
@@ -142,15 +142,15 @@ export default function RpmPage() {
         mine === null ? <p className="mt-10 text-moss">Memuat…</p> : mine.length === 0 ? (
           <EmptyState judul="Belum ada RPM" bayangan="lembar">Ketik sendiri, unggah dari template Excel, atau gunakan RPM dari pustaka. Memulai dari TP membuat sebagian besar isian terisi otomatis.</EmptyState>
         ) : (
-          <ol className="mt-4">
+          <ol className="kartu mt-5 overflow-hidden">
             {mine.map((r) => {
               const c = countIssues(lintRpm(r, { tp: tpOf(r.tpId), school, teacherName }));
               return (
                 <BarisDokumen key={r.id}
                   meta={<>{mapelName(r.mapelId)}, kelas {r.grade || "?"}, pertemuan {r.pertemuanKe} dari {r.dariPertemuan}{r.sumber ? ", dari pustaka" : ""}</>} judul={<>{r.topik || "(tanpa topik)"}</>}
-                  penanda={<span className={`border-l-4 pl-2 font-semibold ${r.status === "siap" ? "border-ink" : "border-chalk"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
+                  penanda={<span className={`lencana ${r.status === "siap" ? "bg-aksen/15 text-aksen-tua" : "lencana-kuning"}`}>{r.status === "siap" ? "Siap" : "Draf"}</span>}
                   ringkas={<span className="text-moss">{c.error === 0 && c.warn === 0 ? "Lolos ceklis mutu" : `${c.error} perlu diperbaiki, ${c.warn} saran`}</span>}
-                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r, notes: [] })} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Buka</button>}
+                  utama={<button onClick={() => setEditing({ mode: "mine", id: r.id, fields: r, notes: [] })} className="btn btn-sekunder">Buka</button>}
                   lain={<>
                     {confirming === r.id ? (<><button onClick={async () => { try { await deleteRpm(ws, r.id); } catch { setError("RPM belum terhapus."); } setConfirming(null); }} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirming(null)} className="underline">Batal</button></>) : <button onClick={() => setConfirming(r.id)} className="text-moss underline">Hapus</button>}
                   </>}
@@ -168,12 +168,12 @@ export default function RpmPage() {
           {library === null ? <p className="mt-10 text-moss">Memuat…</p> : shownLib.length === 0 ? (
             <EmptyState judul="Belum ada RPM di pustaka untuk pilihan ini" bayangan="lembar">{isAdmin ? "Buat RPM pertama di atas." : "Pustaka terus ditambah."}</EmptyState>
           ) : (
-            <ol className="mt-4">
+            <ol className="kartu mt-5 overflow-hidden">
               {shownLib.map((l) => (
                 <BarisDokumen key={l.id}
                   meta={<>{mapelName(l.mapelId)}, kelas {l.grade || "?"}, pertemuan {l.pertemuanKe} dari {l.dariPertemuan}</>} judul={<>{l.judul || l.topik}</>}
-                  penanda={isAdmin && <span className={`border-l-4 pl-2 font-semibold ${l.status === "terbit" ? "border-ink" : "border-chalk"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
-                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="rounded-md border-2 border-ink px-4 py-1.5 font-semibold hover:bg-mist disabled:opacity-60">Gunakan</button>}
+                  penanda={isAdmin && <span className={`lencana ${l.status === "terbit" ? "bg-aksen/15 text-aksen-tua" : "lencana-kuning"}`}>{l.status === "terbit" ? "Terbit" : "Draf"}</span>}
+                  utama={<button onClick={() => useLibrary(l)} disabled={busy} className="btn btn-sekunder">Gunakan</button>}
                   lain={<>
                     {isAdmin && (<>
                       <button onClick={() => setEditing({ mode: "library", id: l.id, fields: l, judul: l.judul, notes: [] })} className="underline">Ubah</button>

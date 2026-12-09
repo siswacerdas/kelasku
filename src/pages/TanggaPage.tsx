@@ -53,19 +53,19 @@ export default function TanggaPage() {
       {classes === null || tps === null || scaffolds === null ? (
         <p className="mt-10 text-moss">Memuat…</p>
       ) : classes.length === 0 ? (
-        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<Link to="/app/kelas" className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Tambah kelas</Link>}>Tangga disusun per kelas, karena profil tiap kelas bisa berbeda.</EmptyState>
+        <EmptyState judul="Belum ada kelas" bayangan="daftar" aksi={<Link to="/app/kelas" className="btn btn-utama">Tambah kelas</Link>}>Tangga disusun per kelas, karena profil tiap kelas bisa berbeda.</EmptyState>
       ) : (
         <>
           <div className="mt-8 flex flex-wrap items-end gap-x-6 gap-y-3">
             <label className="block min-w-[12rem]"><span className="font-medium">Kelas</span>
-              <select className="mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink" value={classId} onChange={(e) => setClassId(e.target.value)}>
+              <select className="mt-1 block isian" value={classId} onChange={(e) => setClassId(e.target.value)}>
                 {classes.map((c) => <option key={c.id} value={c.id}>{c.name} (kelas {c.grade}, {c.yearLabel})</option>)}
               </select></label>
             <p className="max-w-[60ch] text-moss">TP yang tampil adalah TP kelas {cls?.grade}. Jawaban profil kelas yang belum diisi memakai asumsi default dan ditandai di peta keputusan.</p>
           </div>
 
           {rows.length === 0 ? (
-            <EmptyState judul={`Belum ada TP untuk kelas ${cls?.grade}`} bayangan="lembar" aksi={<Link to="/app/perencanaan/tujuan" className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95">Susun TP</Link>}>
+            <EmptyState judul={`Belum ada TP untuk kelas ${cls?.grade}`} bayangan="lembar" aksi={<Link to="/app/perencanaan/tujuan" className="btn btn-utama">Susun TP</Link>}>
               Tangga dibuat dari TP. Susun TP lebih dulu, lalu kembali ke sini.
             </EmptyState>
           ) : (
@@ -79,7 +79,7 @@ export default function TanggaPage() {
                     <p className="text-sm font-medium text-moss">{mapelName(t.mapelId)}, {t.cpElemen || "TP mandiri"}, {t.jp} JP</p>
                     <p className="mt-1 max-w-[70ch] font-display text-lg font-semibold leading-snug">{composeTp(t)}</p>
                     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <span className={`border-l-4 pl-2 font-semibold ${sc?.status === "siap" ? "border-ink" : sc ? "border-chalk" : "border-mist"}`}>{sc ? (sc.status === "siap" ? "Tangga siap" : "Tangga draf") : "Belum disusun"}</span>
+                      <span className={`lencana ${sc?.status === "siap" ? "bg-aksen/15 text-aksen-tua" : sc ? "lencana-kuning" : ""}`}>{sc ? (sc.status === "siap" ? "Tangga siap" : "Tangga draf") : "Belum disusun"}</span>
                       {iss && <span className="text-moss">{iss.error === 0 && iss.warn === 0 ? "Lolos telaah mutu" : `${iss.error} perlu diperbaiki, ${iss.warn} saran`}</span>}
                       {siap
                         ? <button onClick={() => setEditTp(t)} className="font-semibold underline">{sc ? "Buka" : "Mulai menyusun"}</button>

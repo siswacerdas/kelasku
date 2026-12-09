@@ -28,7 +28,7 @@ export default function ProfileQuestions({
                 {options.map(([c, text]) => (
                   <label key={c} className="cursor-pointer">
                     <input type="radio" name={r.key} className="peer sr-only" checked={current === c} onChange={() => onChange(r.key, c)} />
-                    <span className="block h-full rounded-md border-2 border-mist px-3 py-2.5 peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">
+                    <span className="block h-full rounded-md border border-garis-kuat px-3 py-2.5 peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">
                       {text}
                     </span>
                   </label>

@@ -6,9 +6,9 @@ import type { StudentDoc } from "./types";
 
 type Mode = "ketik" | "tempel" | "file";
 const MAX_FILE = 2 * 1024 * 1024;
-const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
-const primary = "rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-60";
-const secondary = "rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist";
+const field = "mt-1 block isian";
+const primary = "btn btn-utama";
+const secondary = "btn btn-sekunder";
 
 export default function AddStudentsPanel({
   ws, classId, className, existing, onDone,

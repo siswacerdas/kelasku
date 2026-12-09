@@ -8,7 +8,7 @@ import {
   type Ans, type Bantuan, type Bobot, type JenisAlt, type Media, type ScaffoldDoc, type ScaffoldFields, type Skala,
 } from "./model";
 
-const field = "mt-1 block w-full rounded-md border-2 border-mist bg-white px-3 py-2.5 focus:border-ink";
+const field = "mt-1 block isian";
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
 const H3 = "mt-10 font-display text-2xl font-semibold";
@@ -74,7 +74,7 @@ export default function ScaffoldEditor({
   return (
     <div>
       <button onClick={onClose} className="text-moss underline">Kembali ke daftar TP</button>
-      <header className="mt-3 border-b-4 border-ink pb-4">
+      <header className="mt-3 border-b border-garis pb-4">
         <p className="text-sm font-medium text-moss">Tangga pertemuan untuk kelas {cls.name}, JP TP: {tp.jp}</p>
         <h2 className="mt-1 max-w-[75ch] font-display text-2xl font-extrabold leading-snug">{composeTp(tp)}</h2>
         <p className="mt-2 text-moss">Telaah: {nErr} perlu diperbaiki, {nWarn} saran. <a href="#telaah-tangga" className="underline min-[110rem]:hidden">Lihat telaah</a></p>
@@ -103,7 +103,7 @@ export default function ScaffoldEditor({
                 </li>
               ))}
             </ul>
-            <button onClick={() => patch((d) => { d.analisis.konten.push({ konten: "", status: "WAJIB" }); })} className="mt-3 rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-mist">Tambah konten</button>
+            <button onClick={() => patch((d) => { d.analisis.konten.push({ konten: "", status: "WAJIB" }); })} className="mt-3 btn btn-sekunder">Tambah konten</button>
           </fieldset>
 
           <h3 className={H3}>Asesmen diagnostik awal</h3>
@@ -172,7 +172,7 @@ export default function ScaffoldEditor({
                   </li>
                 ))}
               </ol>
-              <button onClick={() => patch((d) => { d.alternatif[aIdx].tangga.push(emptyTangga()); })} className="mt-3 rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-mist">Tambah tangga</button>
+              <button onClick={() => patch((d) => { d.alternatif[aIdx].tangga.push(emptyTangga()); })} className="mt-3 btn btn-sekunder">Tambah tangga</button>
 
               <h4 className="mt-8 font-display text-xl font-semibold">Uji validitas tangga</h4>
               <div className="mt-2 divide-y divide-mist">
@@ -206,8 +206,8 @@ export default function ScaffoldEditor({
 
           {error && <p role="alert" className="mt-6 text-sm font-medium text-red-800">{error}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="rounded-lg bg-chalk px-5 py-3 font-semibold text-ink hover:brightness-95 disabled:opacity-50">Simpan sebagai siap</button>
-            <button disabled={busy} onClick={() => save("draf")} className="rounded-lg border-2 border-ink px-5 py-3 font-semibold hover:bg-mist disabled:opacity-60">Simpan sebagai draf</button>
+            <button disabled={busy || nErr > 0} onClick={() => save("siap")} className="btn btn-utama">Simpan sebagai siap</button>
+            <button disabled={busy} onClick={() => save("draf")} className="btn btn-sekunder">Simpan sebagai draf</button>
             {existing && (confirmDel
               ? <span className="flex items-center gap-3 text-sm">Hapus tangga ini? <button onClick={remove} className="font-semibold text-red-800 underline">Ya, hapus</button><button onClick={() => setConfirmDel(false)} className="underline">Batal</button></span>
               : <button onClick={() => setConfirmDel(true)} className="text-moss underline">Hapus tangga</button>)}

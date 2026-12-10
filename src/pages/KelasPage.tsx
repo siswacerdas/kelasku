@@ -76,18 +76,18 @@ export default function KelasPage() {
         <div className="mt-8 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-10">
           {/* HP/tablet: tab mendatar di dalam wadah gulirnya sendiri. PC lebar: daftar tegak. */}
           <nav aria-label="Daftar kelas" className="mb-8 xl:mb-0">
-            <ul className="flex gap-1 overflow-x-auto border-b-2 border-mist xl:block xl:space-y-1 xl:overflow-visible xl:border-b-0">
+            <ul className="flex gap-1 overflow-x-auto rounded-xl border border-garis bg-sisi p-1 xl:block xl:space-y-0.5 xl:overflow-visible">
               {classes.map((c) => (
                 <li key={c.id} className="shrink-0 xl:shrink">
                   <button
                     onClick={() => setSelectedId(c.id)}
                     aria-current={c.id === selectedId ? "true" : undefined}
-                    className={`block w-full border-b-4 px-4 py-2.5 text-left xl:border-b-0 xl:border-l-4 ${
-                      c.id === selectedId ? "border-chalk bg-mist font-semibold" : "border-transparent hover:bg-mist/60"
+                    className={`block w-full rounded-lg px-3.5 py-2 text-left ${
+                      c.id === selectedId ? "bg-aksen text-white" : "hover:bg-black/5"
                     }`}
                   >
-                    <span className="font-display text-lg">{c.name}</span>
-                    <span className="hidden text-sm text-moss xl:block">Fase {c.fase}, {c.yearLabel}</span>
+                    <span className="text-[1.05rem] font-semibold">{c.name}</span>
+                    <span className={`hidden text-sm xl:block ${c.id === selectedId ? "text-white/80" : "text-moss"}`}>Fase {c.fase}, {c.yearLabel}</span>
                   </button>
                 </li>
               ))}

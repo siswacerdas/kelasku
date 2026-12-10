@@ -3,6 +3,31 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.22.0] – 2026-12-06 – Tema meja tahap 2: Pengaturan, editor, Kelas, dan palet perintah (Ctrl+K)
+**Latar**: lanjutan overhaul 0.21.0 setelah pemilik menilai hasilnya "jauh lebih baik". Tahap ini menyelesaikan halaman tempat guru paling lama bekerja, dan menambah pintasan keyboard.
+
+**Ide visual**: Pengaturan sebagai Pengaturan Sistem macOS (kartu dan sakelar); editor dengan band bagian; palet pencarian bergaya Spotlight.
+
+**Ditambah**
+- `components/PaletPerintah.tsx` dan `app/palet.ts` (5 uji): Ctrl+K atau Cmd+K membuka pencarian halaman dengan istilah guru (atp, cp, rapor, ulangan); tombol "Cari halaman" di sidebar dan ikon cari di bar atas HP.
+- `components/Sakelar.tsx` (peran `switch`).
+
+**Diubah**
+- `PengaturanPage`: dua kartu, sakelar untuk "Integrasikan nilai Islami".
+- `RpmEditor`, `ModulEditor`, `ScaffoldEditor`: tombol Kembali berikon, band bagian, judul dan catatan segar, ceklis mutu dengan garis halus.
+- Seluruh pilihan bersegmen (RPM, modul, tangga, ATP, TP, profil) memakai keadaan terpilih hijau dan bingkai tipis (5 berkas).
+- `KelasPage`, `StudentList`, `AddStudentsPanel`: daftar kelas kelompok berpil, keadaan kosong siswa dengan `EmptyState`, panel tambah siswa berupa kartu.
+
+**Diperbaiki**: aturan fokus tema berada di luar lapisan CSS sehingga `outline-none` tidak bisa menimpanya (tampak kotak hijau di kolom cari). Kini di `@layer base`.
+
+**Cek ulang**: UI-12, UI-13 (baru), LAYOUT-1 sampai LAYOUT-6 untuk Pengaturan, Kelas, dan editor (360, 1440, 1920, 2560 px), navigasi keyboard penuh pada palet (panah, Enter, Esc), fokus kembali ke tombol asal setelah palet ditutup, sakelar dengan keyboard (Spasi), simpan Pengaturan (isian dan sakelar), pilihan bersegmen pada semua editor.
+
+**Teruji**: `tsc`, `npm test` (205 uji), `npm run build`; tangkapan layar nyata palet (pencarian "atp"), Pengaturan, editor RPM dan modul, Kelas (kosong dan penuh), dan Tujuan pada 2560 px.
+
+**Belum teruji**: palet dengan pembaca layar, Ctrl+K pada peramban yang memakainya untuk fokus bilah cari (Firefox: dicegat dengan `preventDefault`, perlu dicoba), editor tangga dan halaman Alur secara visual setelah perubahan, serta penyimpanan Pengaturan di Firestore sungguhan.
+
+**Belum dikerjakan**: dialog konfirmasi sebagai lembar, mode gelap, tabel siswa dengan baris berselang, halaman Nilai dan Dokumen sesungguhnya, dan Bank soal.
+
 ## [0.21.0] – 2026-12-06 – Tema meja: overhaul tampilan seluruh aplikasi (referensi macOS)
 **Latar**: pemilik menilai isi aplikasi sangat generik, tidak profesional, dan membuat malas mengurusinya; meminta overhaul seluruh desain dengan tampilan macOS sebagai referensi. Rincian prinsip dan diagnosis di `docs/DESAIN.md` (Revisi 0.21.0).
 

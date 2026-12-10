@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CpData } from "../cp/data";
 import type { TpDoc } from "../tp/model";
@@ -11,7 +12,7 @@ import {
 const field = "mt-1 block isian";
 const LEVEL_STYLE = { error: "border-red-800", warn: "border-chalk", info: "border-mist" } as const;
 const LEVEL_LABEL = { error: "Perlu diperbaiki", warn: "Saran", info: "Petunjuk" } as const;
-const H2 = "mt-12 border-b border-garis pb-2 text-2xl font-bold";
+const H2 = "mt-12 rounded-lg bg-mist px-4 py-2.5 text-lg font-bold";
 const H3 = "mt-8 font-display text-xl font-semibold";
 const btn = "btn btn-sekunder";
 
@@ -124,7 +125,7 @@ export default function RpmEditor({
         <div className="mt-1 flex flex-wrap gap-2">
           {([["formatif", "Formatif-saja (TP berlanjut)"], ["sumatif", "Sumatif (pertemuan terakhir TP ini)"]] as const).map(([val, text]) => (
             <label key={val} className="cursor-pointer"><input type="radio" name="status-akhir" className="peer sr-only" checked={v === val} onChange={() => patch((d) => setPath(d, s.path, val))} />
-              <span className="block rounded-md border-2 border-mist px-3 py-2 peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span></label>
+              <span className="block rounded-md border border-garis-kuat px-3 py-2 peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span></label>
           ))}
         </div></div>
     );
@@ -151,17 +152,17 @@ export default function RpmEditor({
 
   return (
     <div>
-      <button onClick={onClose} className="text-moss underline">Kembali</button>
+      <button onClick={onClose} className="btn btn-teks -ml-2 mt-4"><ChevronLeft aria-hidden="true" className="h-4 w-4" />Kembali</button>
       <header className="mt-3 border-b border-garis pb-4">
         <p className="text-sm font-medium text-moss">{mode === "library" ? "Pustaka RPM (admin)" : "RPM saya"}</p>
-        <h2 className="mt-1 font-display text-3xl font-extrabold">{cpMapel?.nama ?? "RPM baru"}{r.grade ? `, kelas ${r.grade}` : ""}{r.topik ? `: ${r.topik}` : ""}</h2>
+        <h2 className="mt-1 text-[1.8rem] font-bold leading-tight">{cpMapel?.nama ?? "RPM baru"}{r.grade ? `, kelas ${r.grade}` : ""}{r.topik ? `: ${r.topik}` : ""}</h2>
         <p className="mt-2 text-moss">
           Total waktu {tot} dari {alok} menit. Telaah: {nErr} perlu diperbaiki, {nWarn} saran. <a href="#ceklis-rpm" className="underline min-[110rem]:hidden">Lihat ceklis mutu</a>
         </p>
       </header>
 
       {notes.length > 0 && (
-        <div role="status" className="mt-5 border-l-4 border-chalk bg-white px-4 py-3">
+        <div role="status" className="kartu mt-5 bg-kapur-muda/60 px-4 py-3">
           <p className="font-semibold">Hasil membaca berkas:</p>
           <ul className="list-disc pl-5">{notes.map((n) => <li key={n}>{n}</li>)}</ul>
           <p className="text-sm text-moss">Periksa isinya sebelum menyimpan.</p>
@@ -265,8 +266,8 @@ export default function RpmEditor({
           </div>
         </div>
 
-        <aside id="ceklis-rpm" className="mt-14 min-w-0 min-[110rem]:sticky min-[110rem]:top-8 min-[110rem]:mt-0 min-[110rem]:max-h-[calc(100dvh-4rem)] min-[110rem]:self-start min-[110rem]:overflow-y-auto min-[110rem]:border-l-4 min-[110rem]:border-ink min-[110rem]:pl-8">
-          <h3 className="font-display text-2xl font-semibold">Ceklis mutu RPM</h3>
+        <aside id="ceklis-rpm" className="mt-14 min-w-0 min-[110rem]:sticky min-[110rem]:top-8 min-[110rem]:mt-0 min-[110rem]:max-h-[calc(100dvh-4rem)] min-[110rem]:self-start min-[110rem]:overflow-y-auto min-[110rem]:border-l min-[110rem]:border-garis min-[110rem]:pl-8">
+          <h3 className="text-xl font-bold">Ceklis mutu RPM</h3>
           <p className="text-moss">{ceklis.filter((c) => c.status === "lolos").length} dari {ceklis.length} butir lolos.</p>
           <ul className="mt-3">
             {ceklis.map((c) => (

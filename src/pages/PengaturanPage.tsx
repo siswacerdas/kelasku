@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import PageHeader from "../components/PageHeader";
+import Sakelar from "../components/Sakelar";
 import ProfileQuestions from "../features/profil/ProfileQuestions";
 import { SCHOOL_KEYS, type Choice, type ProfileKey } from "../features/profil/profile";
 import { emptySchool, emptyTeacher, subscribeWorkspace, updateWorkspace, type SchoolData, type TeacherData, type WorkspaceDoc } from "../features/settings/api";
@@ -56,9 +57,9 @@ export default function PengaturanPage() {
       {!school || !teacher ? (
         !error && <p className="mt-10 text-moss">Memuat…</p>
       ) : (
-        <div className="mt-10 grid gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <form onSubmit={save}>
-            <h2 className="font-display text-2xl font-semibold">Sekolah dan guru</h2>
+        <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <form onSubmit={save} className="kartu p-6 sm:p-7">
+            <h2 className="text-xl font-bold">Sekolah dan guru</h2>
             <p className="mt-1 max-w-[65ch] text-moss">Dipakai pada kop, tabel identitas, dan blok pengesahan dokumen. Boleh dikosongkan; dokumen akan memberi tempat isian.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="block sm:col-span-2"><span className="font-medium">Nama sekolah</span><input className={field} value={school.name} onChange={set(setSchool, "name")} /></label>
@@ -70,10 +71,7 @@ export default function PengaturanPage() {
               <label className="block"><span className="font-medium">Nama guru</span><input className={field} value={teacher.name} onChange={set(setTeacher, "name")} /></label>
               <label className="block"><span className="font-medium">NIP/NIK guru</span><input className={field} value={teacher.id} onChange={set(setTeacher, "id")} inputMode="numeric" /></label>
             </div>
-            <label className="mt-5 flex max-w-[60ch] cursor-pointer gap-3">
-              <input type="checkbox" className="mt-1.5" checked={school.islami} onChange={(e) => setSchool((o) => (o ? { ...o, islami: e.target.checked } : o))} />
-              <span><span className="font-medium">Integrasikan nilai Islami dalam modul ajar</span><span className="block text-sm text-moss">Aktif untuk sekolah Islam. Matikan bila tidak berlaku; telaah mutu modul tidak lagi memeriksa butir nilai Islami.</span></span>
-            </label>
+            <div className="mt-6 border-t border-garis pt-5"><Sakelar aktif={school.islami} onChange={(v) => setSchool((o) => (o ? { ...o, islami: v } : o))} label="Integrasikan nilai Islami dalam modul ajar" deskripsi="Aktif untuk sekolah Islam. Matikan bila tidak berlaku; telaah mutu modul tidak lagi memeriksa butir nilai Islami." /></div>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <button className="btn btn-utama">Simpan data</button>
               {status && <p role="status" className="text-sm font-medium">{status}</p>}
@@ -81,8 +79,8 @@ export default function PengaturanPage() {
             <p className="mt-8 text-moss">Paket Anda: <span className="font-semibold text-ink">{doc?.plan === "free" ? "Gratis" : doc?.plan}</span></p>
           </form>
 
-          <section>
-            <h2 className="font-display text-2xl font-semibold">Profil sekolah</h2>
+          <section className="kartu p-6 sm:p-7">
+            <h2 className="text-xl font-bold">Profil sekolah</h2>
             <p className="mt-1 max-w-[65ch] text-moss">Dijawab sekali. Setiap jawaban langsung memperlihatkan dampaknya pada perencanaan. Yang belum diketahui, pilih "Tidak tahu".</p>
             <ProfileQuestions keys={SCHOOL_KEYS} value={doc?.profile} onChange={changeProfile} />
             {profileStatus && <p role="status" className="text-sm font-medium">{profileStatus}</p>}

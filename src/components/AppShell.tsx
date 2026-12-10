@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { Search } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
 import { isActive, mobileTabs, visibleGroups } from "../app/nav";
 import { JejakProvider } from "../features/beranda/useJejakCounts";
 import Ikon, { type IkonKey } from "./Ikon";
 import Logo from "./Logo";
+import PaletPerintah from "./PaletPerintah";
 import { padX } from "./tata";
 
 const IKON_TAB: Record<string, IkonKey> = { "/app": "beranda", "/app/kelas": "kelas", "/app/perencanaan/rpm": "rpm", "/app/asesmen": "bank-soal", "/app/nilai": "nilai" };
@@ -19,6 +21,15 @@ export default function AppShell() {
   const { user, error, logout, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const nama = user?.displayName ?? user?.email ?? "";
+  const [palet, setPalet] = useState(false);
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
+  // Ctrl+K atau Cmd+K membuka palet perintah dari halaman mana pun.
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalet((v) => !v); } };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
 
   // Pindah halaman: isi kembali ke atas (isi bergulir di dalam jendela, bukan di dokumen).
   useEffect(() => {
@@ -32,7 +43,12 @@ export default function AppShell() {
         {/* Sidebar PC */}
         <aside className="hidden min-h-0 flex-col border-r border-garis bg-sisi px-3 pb-3 pt-5 print:hidden lg:flex">
           <Link to="/app" aria-label="Kelasku, ke beranda" className="px-2.5 text-[1.35rem]"><Logo tone="gelap" /></Link>
-          <nav aria-label="Menu utama" className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+          <button onClick={() => setPalet(true)} className="mt-4 flex w-full items-center gap-2 rounded-lg border border-garis-kuat bg-white px-2.5 py-1.5 text-sm text-moss shadow-sm hover:bg-mist">
+            <Search aria-hidden="true" className="h-4 w-4" />
+            <span className="flex-1 text-left">Cari halaman</span>
+            <kbd className="rounded border border-garis-kuat bg-sisi px-1.5 text-[0.7rem] font-medium">{mac ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
+          <nav aria-label="Menu utama" className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
             {visibleGroups(isAdmin).map((g, gi) => (
               <div key={gi}>
                 {g.title && (g.to
@@ -73,6 +89,7 @@ export default function AppShell() {
           {/* Bar atas HP */}
           <header className="flex items-center justify-between border-b border-garis bg-white px-4 py-2.5 print:hidden lg:hidden">
             <Link to="/app" aria-label="Kelasku, ke beranda" className="text-xl"><Logo tone="gelap" /></Link>
+            <button onClick={() => setPalet(true)} aria-label="Cari halaman" className="btn btn-sekunder btn-kecil ml-auto mr-2"><Search aria-hidden="true" className="h-4 w-4" /></button>
             {/* key={pathname}: menu menutup sendiri saat pindah halaman */}
             <details key={pathname} className="relative">
               <summary className="btn btn-sekunder btn-kecil list-none">Akun</summary>
@@ -113,6 +130,7 @@ export default function AppShell() {
           </ul>
         </nav>
       </div>
+      <PaletPerintah terbuka={palet} onTutup={() => setPalet(false)} isAdmin={isAdmin} />
     </div>
   );
 }

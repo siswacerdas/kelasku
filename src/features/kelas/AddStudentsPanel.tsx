@@ -117,7 +117,7 @@ export default function AddStudentsPanel({
   );
 
   return (
-    <section aria-label={`Tambah siswa ke kelas ${className}`} className="border-y-4 border-ink py-5 2xl:border-y-0 2xl:border-l-4 2xl:py-0 2xl:pl-8">
+    <section aria-label={`Tambah siswa ke kelas ${className}`} className="kartu p-5 sm:p-6">
       <h3 className="font-display text-xl font-semibold">Tambah siswa ke {className}</h3>
       <div className="mt-3 flex flex-wrap gap-1 border-b border-mist">
         {tab("ketik", "Ketik")}{tab("tempel", "Tempel dari Excel")}{tab("file", "Berkas Excel")}

@@ -125,7 +125,7 @@ export default function TpEditor({
               {(["tidak", "ya"] as const).map((a) => (
                 <label key={a} className="cursor-pointer">
                   <input type="radio" name={u.key} className="peer sr-only" checked={t.uji[u.key] === a} onChange={() => setT((o) => ({ ...o, uji: { ...o.uji, [u.key]: a } }))} />
-                  <span className="block min-w-16 rounded-md border-2 border-mist px-4 py-2 text-center peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{a === "ya" ? "Ya" : "Tidak"}</span>
+                  <span className="block min-w-16 rounded-md border border-garis-kuat px-4 py-2 text-center peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{a === "ya" ? "Ya" : "Tidak"}</span>
                 </label>
               ))}
             </div>

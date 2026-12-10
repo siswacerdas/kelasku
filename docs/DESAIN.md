@@ -95,3 +95,10 @@ Penilaian pemilik: isi aplikasi sangat generik, tidak profesional, dan membuat m
 - **Kerangka**: PC berupa jendela setinggi layar dengan isi bergulir di dalamnya; HP berupa bar atas, isi, dan menu bawah berikon.
 - **Belum (tahap berikutnya)**: Pengaturan sebagai kelompok bergaya Pengaturan Sistem dengan sakelar; editor RPM, modul, dan tangga (isian padat); dialog sebagai lembar (sheet); palet perintah (Cmd/Ctrl+K); mode gelap; keadaan kosong, tabel, dan daftar siswa yang disegarkan.
 
+## Revisi 0.22.0: tema meja tahap 2
+- **Pengaturan** bergaya Pengaturan Sistem macOS: dua kartu (Sekolah dan guru, Profil sekolah), pilihan aktif atau tidak berupa **sakelar** (`Sakelar`), pilihan jawaban profil bertumpuk penuh dengan keadaan terpilih beraksen hijau.
+- **Editor RPM, modul, dan tangga**: tombol Kembali dengan ikon, bagian utama (A, B, C, dst.) berupa band abu lembut sebagai penanda, catatan guru berupa kartu kuning lembut, aturan tebal diganti garis halus, pilihan bersegmen terpilih beraksen hijau.
+- **Palet perintah** (Ctrl+K atau Cmd+K): lembar pencarian di tengah dengan latar berkabut; baris terpilih berpil hijau; petunjuk keyboard di kaki.
+- **Kelas**: daftar kelas berupa kelompok terang berpil hijau untuk yang aktif; daftar siswa kosong memakai `EmptyState`; panel tambah siswa berupa kartu.
+- **Belum**: dialog konfirmasi sebagai lembar, mode gelap, tabel siswa dengan baris kontras berselang, halaman Nilai dan Dokumen yang sesungguhnya.
+

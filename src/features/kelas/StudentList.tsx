@@ -1,3 +1,4 @@
+import EmptyState from "../../components/EmptyState";
 import { useState } from "react";
 import { deleteStudent, updateStudent } from "./api";
 import { checkStudent } from "./importParser";
@@ -15,11 +16,9 @@ export default function StudentList({ ws, students, onError }: { ws: string; stu
   if (students === null) return <p className="text-moss">Memuat daftar siswa…</p>;
   if (students.length === 0)
     return (
-      <div className="garis-buku max-w-xl pb-3">
-        <p>Kelas ini belum punya siswa.</p>
-        <p>Tambahkan lewat ketik, tempel dari Excel,</p>
-        <p>atau unggah berkas template.</p>
-      </div>
+      <EmptyState judul="Kelas ini belum punya siswa" bayangan="daftar">
+        Tambahkan lewat ketik, tempel dari Excel, atau unggah berkas template. Daftar ini dipakai semua dokumen berikutnya.
+      </EmptyState>
     );
 
   async function save(id: string) {

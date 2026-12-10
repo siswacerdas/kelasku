@@ -69,7 +69,7 @@ export default function AtpRow({
                 <div className="mt-1 flex flex-wrap gap-2">
                   {([["tuntas", "Tuntas di kelas ini"], ["diperdalam", "Perlu diulang atau diperdalam lintas kelas"]] as const).map(([v, text]) => (
                     <label key={v} className="cursor-pointer"><input type="radio" name={`k-${tp.id}`} className="peer sr-only" checked={a.kontinuitas === v} onChange={() => setA({ ...a, kontinuitas: v })} />
-                      <span className="block rounded-md border-2 border-mist px-3 py-2 peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span></label>
+                      <span className="block rounded-md border border-garis-kuat px-3 py-2 peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span></label>
                   ))}
                 </div>
               </fieldset>

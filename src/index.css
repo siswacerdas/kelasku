@@ -98,8 +98,11 @@ body {
   letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
 }
-.tema-meja h1, .tema-meja h2, .tema-meja h3 { letter-spacing: -0.022em; }
-.tema-meja :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-aksen) 45%, transparent); outline-offset: 2px; }
+/* Di lapisan dasar agar utilitas (outline-none, tracking-tight, dst.) tetap bisa menimpanya. */
+@layer base {
+  .tema-meja h1, .tema-meja h2, .tema-meja h3 { letter-spacing: -0.022em; }
+  .tema-meja :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-aksen) 45%, transparent); outline-offset: 2px; }
+}
 
 @layer components {
   /* Tombol: satu bentuk, tiga bobot. Utilitas (mt-3, w-full, dst.) tetap bisa menimpa. */

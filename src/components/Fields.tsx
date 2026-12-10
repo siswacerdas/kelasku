@@ -19,7 +19,7 @@ export function Seg<T extends string>({ name, value, options, onChange }: { name
       {options.map(([v, text]) => (
         <label key={v} className="cursor-pointer">
           <input type="radio" name={name} className="peer sr-only" checked={value === v} onChange={() => onChange(v)} />
-          <span className="block rounded-md border-2 border-mist px-3 py-2 peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span>
+          <span className="block rounded-md border border-garis-kuat px-3 py-2 peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span>
         </label>
       ))}
     </div>

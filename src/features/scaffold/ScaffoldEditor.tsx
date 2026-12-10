@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SOURCE_LABEL, type Profile } from "../profil/profile";
 import type { ClassDoc } from "../kelas/types";
@@ -28,7 +29,7 @@ function Seg<T extends string>({ name, value, options, onChange }: { name: strin
       {options.map(([v, text]) => (
         <label key={v} className="cursor-pointer">
           <input type="radio" name={name} className="peer sr-only" checked={value === v} onChange={() => onChange(v)} />
-          <span className="block rounded-md border-2 border-mist px-3 py-2 peer-checked:border-ink peer-checked:bg-mist peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span>
+          <span className="block rounded-md border border-garis-kuat px-3 py-2 peer-checked:border-aksen peer-checked:bg-aksen/10 peer-checked:font-semibold peer-focus-visible:outline-3 peer-focus-visible:outline-chalk">{text}</span>
         </label>
       ))}
     </div>
@@ -73,7 +74,7 @@ export default function ScaffoldEditor({
 
   return (
     <div>
-      <button onClick={onClose} className="text-moss underline">Kembali ke daftar TP</button>
+      <button onClick={onClose} className="btn btn-teks -ml-2 mt-4"><ChevronLeft aria-hidden="true" className="h-4 w-4" />Kembali ke daftar TP</button>
       <header className="mt-3 border-b border-garis pb-4">
         <p className="text-sm font-medium text-moss">Tangga pertemuan untuk kelas {cls.name}, JP TP: {tp.jp}</p>
         <h2 className="mt-1 max-w-[75ch] font-display text-2xl font-extrabold leading-snug">{composeTp(tp)}</h2>
@@ -215,7 +216,7 @@ export default function ScaffoldEditor({
           </div>
         </div>
 
-        <aside id="telaah-tangga" className="mt-14 min-w-0 min-[110rem]:sticky min-[110rem]:top-8 min-[110rem]:mt-0 min-[110rem]:max-h-[calc(100dvh-4rem)] min-[110rem]:self-start min-[110rem]:overflow-y-auto min-[110rem]:border-l-4 min-[110rem]:border-ink min-[110rem]:pl-8">
+        <aside id="telaah-tangga" className="mt-14 min-w-0 min-[110rem]:sticky min-[110rem]:top-8 min-[110rem]:mt-0 min-[110rem]:max-h-[calc(100dvh-4rem)] min-[110rem]:self-start min-[110rem]:overflow-y-auto min-[110rem]:border-l min-[110rem]:border-garis min-[110rem]:pl-8">
           <h3 className="font-display text-2xl font-semibold">Peta keputusan kelas {cls.name}</h3>
           <ul className="mt-3 space-y-2">
             {profile.map((r) => (

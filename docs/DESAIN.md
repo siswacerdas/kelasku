@@ -102,3 +102,6 @@ Penilaian pemilik: isi aplikasi sangat generik, tidak profesional, dan membuat m
 - **Kelas**: daftar kelas berupa kelompok terang berpil hijau untuk yang aktif; daftar siswa kosong memakai `EmptyState`; panel tambah siswa berupa kartu.
 - **Belum**: dialog konfirmasi sebagai lembar, mode gelap, tabel siswa dengan baris kontras berselang, halaman Nilai dan Dokumen yang sesungguhnya.
 
+## Revisi 0.23.0: pengalaman pertama akun baru
+Beranda akun yang masih kosong menawarkan dua jalan pada kartu "Langkah berikutnya": mulai dari kelas sendiri (tombol utama hijau) atau "Isi data contoh" (tombol kedua) dengan satu kalimat penjelas. Data contoh nyata dan dapat dihapus, bukan tampilan palsu, sehingga pengguna pertama dapat langsung mencoba alur (alur, tangga, RPM, modul) tanpa mengetik.
+

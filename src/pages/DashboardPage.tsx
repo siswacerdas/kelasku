@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
+import { isiDataContoh } from "../features/beranda/isiContoh";
 import { useJejakCounts } from "../features/beranda/useJejakCounts";
 import { nextStep } from "../app/jejak";
 import Jejak from "../components/Jejak";
@@ -14,6 +16,15 @@ export default function DashboardPage() {
   const counts = useJejakCounts();
   const namaDepan = user?.displayName?.split(" ")[0];
   const next = counts ? nextStep(counts) : null;
+  const baru = counts !== null && counts.kelas === 0 && counts.tp === 0;
+  const [sibuk, setSibuk] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+  async function isiContoh() {
+    if (!user) return;
+    setSibuk(true); setGalat(null);
+    try { await isiDataContoh(user.uid); } catch { setGalat("Data contoh belum terisi. Coba lagi, atau mulai dari kelas Anda sendiri."); }
+    setSibuk(false);
+  }
 
   return (
     <>
@@ -32,7 +43,12 @@ export default function DashboardPage() {
             <>
               <p className="mt-4 max-w-[22ch] text-3xl font-bold leading-tight tracking-tight sm:text-[2rem]">{next.label}</p>
               <p className="mt-3 max-w-[52ch] text-moss">{next.kalimat}</p>
-              <Link to={next.to} className="btn btn-utama mt-6 px-5 py-2.5">{next.aksi}</Link>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link to={next.to} className="btn btn-utama px-5 py-2.5">{next.aksi}</Link>
+                {baru && <button onClick={isiContoh} disabled={sibuk} className="btn btn-sekunder px-5 py-2.5">{sibuk ? "Mengisi..." : "Isi data contoh"}</button>}
+              </div>
+              {baru && <p className="mt-3 max-w-[52ch] text-sm text-moss">Ingin melihat cara kerjanya dulu? Data contoh menambah satu kelas 5A (contoh) berisi delapan siswa rekaan dan satu tujuan pembelajaran IPAS. Semuanya dapat dihapus kapan saja dari halaman Kelas dan Tujuan.</p>}
+              {galat && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{galat}</p>}
             </>
           ) : (
             <p className="mt-4 text-moss">Memuat...</p>

@@ -3,6 +3,21 @@
 Aturan: setiap fase penting atau perbaikan mencatat **Ditambah / Diubah / Diperbaiki** dan **Cek ulang**
 (ID dari `docs/ANTI-REGRESI.md` yang harus diuji ulang setelah perubahan ini). Entri terbaru di atas.
 
+## [0.23.0] – 2026-12-06 – Pengalaman pertama: tombol "Isi data contoh" untuk akun baru
+**Latar**: pengguna baru melihat halaman kosong dan harus mengetik banyak sebelum merasakan manfaat Kelasku. Ini juga yang paling menentukan kesan pertama calon pelanggan.
+
+**Ditambah**
+- `features/beranda/contoh.ts` (data murni: kelas "5A (contoh)", delapan "Siswa Contoh N", satu TP IPAS kelas 5 tentang perubahan wujud benda), `isiContoh.ts` (membuat kelas, siswa, dan TP berstatus siap lewat jalur penyimpanan biasa), dan `contoh.test.ts` (4 uji: lolos telaah mutu tanpa galat, kelas dan fase sepakat, elemen CP ada di Bank CP, nama jelas rekaan).
+- Tombol "Isi data contoh" di kartu Langkah berikutnya, hanya tampil saat kelas dan TP masih kosong, dengan keterangan dan penanganan galat.
+
+**Cek ulang**: UI-14 (baru), alur setelah data contoh terisi (Beranda berpindah ke "Susun tangga", jejak berubah), hapus kelas contoh dan TP contoh, aturan Firestore untuk menulis kelas, siswa, dan TP (tidak berubah), dan perilaku jika tombol ditekan dua kali (tombol dinonaktifkan selama mengisi).
+
+**Teruji**: `tsc`, `npm test` (209 uji), `npm run build`; tangkapan layar nyata Beranda akun baru (PC dan HP).
+
+**Belum teruji**: penulisan ke Firestore sungguhan oleh tombol ini (di lingkungan pengembangan Firestore diganti data contoh), tampilan setelah data terisi dengan data nyata, dan kasus gagal di tengah (kelas jadi tetapi TP belum).
+
+**Belum dikerjakan**: dialog konfirmasi hapus sebagai lembar, mode gelap, halaman Nilai dan Dokumen sungguhan, Bank soal.
+
 ## [0.22.0] – 2026-12-06 – Tema meja tahap 2: Pengaturan, editor, Kelas, dan palet perintah (Ctrl+K)
 **Latar**: lanjutan overhaul 0.21.0 setelah pemilik menilai hasilnya "jauh lebih baik". Tahap ini menyelesaikan halaman tempat guru paling lama bekerja, dan menambah pintasan keyboard.
 
